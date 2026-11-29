@@ -42,7 +42,7 @@ func (g *Goflare) Build() error {
 
 const (
 	// moduleRoot is the directory goflare runs from. Every project source path
-	// — edge/main.go, web/client.go — resolves from here.
+	// — web/edge/main.go, web/browser/main.go — resolves from here.
 	moduleRoot = "."
 )
 
