@@ -6,17 +6,17 @@ require (
 	webtyp.com/backoff v0.2.0
 	webtyp.com/cloudflare v0.0.90
 	webtyp.com/ddl v0.0.59
-	webtyp.com/deploy v0.2.112
+	webtyp.com/deploy v0.2.120
 	webtyp.com/ghaction v0.1.2
 	webtyp.com/gobuild v0.0.29
-	webtyp.com/keyring v0.2.9
+	webtyp.com/keyring v0.2.10
 	webtyp.com/lang v0.1.22
 	webtyp.com/model v0.2.26
 	webtyp.com/modfind v0.0.11
 	webtyp.com/pwa v0.2.24
 	webtyp.com/router v0.5.10
 	webtyp.com/server v0.2.141
-	webtyp.com/sitec v0.2.109
+	webtyp.com/sitec v0.2.112
 	webtyp.com/sqlt v0.0.21
 	webtyp.com/storage v0.2.8
 	webtyp.com/time v0.6.7
@@ -43,10 +43,12 @@ require (
 	howett.net/plist v1.0.0 // indirect
 	webtyp.com/artifacts v0.1.1 // indirect
 	webtyp.com/await v0.1.2 // indirect
+	webtyp.com/base64 v0.0.6 // indirect
 	webtyp.com/calendar v0.1.0 // indirect
 	webtyp.com/color v0.1.2 // indirect
 	webtyp.com/context v0.0.23 // indirect
 	webtyp.com/css v0.4.30 // indirect
+	webtyp.com/dbus v0.1.1 // indirect
 	webtyp.com/device v0.1.0 // indirect
 	webtyp.com/dom v0.13.34 // indirect
 	webtyp.com/escape v0.1.0 // indirect
@@ -65,4 +67,5 @@ require (
 	webtyp.com/msgtype v0.1.2 // indirect
 	webtyp.com/securityevent v0.0.2 // indirect
 	webtyp.com/svg v0.3.43 // indirect
+	webtyp.com/webauthn v0.1.16 // indirect
 )
