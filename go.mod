@@ -58,7 +58,7 @@ require (
 	webtyp.com/files v0.0.4 // indirect
 	webtyp.com/fmt v1.0.4 // indirect
 	webtyp.com/font v0.0.5 // indirect
-	webtyp.com/goesm v0.1.2 // indirect
+	webtyp.com/goesm v0.1.3 // indirect
 	webtyp.com/html v0.0.34 // indirect
 	webtyp.com/image v0.1.16 // indirect
 	webtyp.com/js v0.1.8 // indirect
