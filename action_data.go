@@ -90,7 +90,7 @@ echo "version=${version}" >> "$GITHUB_OUTPUT"`
 
 	return ghaction.Action{
 		Name:        "Deploy with goflare",
-		Description: "Builds a Go project to WASM and deploys it as a Cloudflare Worker",
+		Description: "Builds a Go project to JavaScript (goesm) and deploys it as a Cloudflare Worker",
 		Author:      "webtyp",
 		Branding: ghaction.Branding{
 			Icon:  "upload-cloud",

@@ -3,7 +3,7 @@
 # To change it, edit action_data.go and run: gotest ./...
 
 name: Deploy with goflare
-description: Builds a Go project to WASM and deploys it as a Cloudflare Worker
+description: Builds a Go project to JavaScript (goesm) and deploys it as a Cloudflare Worker
 author: webtyp
 branding:
   icon: upload-cloud
