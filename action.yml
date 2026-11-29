@@ -137,7 +137,7 @@ runs:
         path: |
           /usr/local/tinygo
           ~/.local/tinygo
-        key: 'tinygo-${{ runner.os }}-${{ runner.arch }}-0.41.1'
+        key: 'tinygo-${{ runner.os }}-${{ runner.arch }}-0.44.0'
     # TinyGo is installed by the goflare binary itself, via webtyp/tinygo. Using uses: webtyp/tinygo@v1 is deliberately avoided: that action installs the version of the ref it is invoked with, while sitec resolves it again during the build. That would be two sources, and the day they stop agreeing, sitec uninstalls what the action put there and downloads its own. With the binary as the only installer there is a single source. This step runs before the tests because some projects invoke the bare tinygo binary from PATH during go test.
     - name: Install TinyGo
       id: tinygo
