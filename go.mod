@@ -22,7 +22,7 @@ require (
 	webtyp.com/storage v0.2.8
 	webtyp.com/time v0.6.7
 	webtyp.com/tinygo v1.0.2
-	webtyp.com/update v0.0.13
+	webtyp.com/update v0.0.14
 )
 
 require (
