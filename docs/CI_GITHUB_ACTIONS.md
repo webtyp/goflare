@@ -55,6 +55,8 @@ El binario de `goflare` se descarga automáticamente según las siguientes regla
 
 Si ninguna resuelve, la action falla.
 
+Antes de ejecutarlo, la action verifica con `cosign` que el workflow de release de `webtyp/goflare` firmó los checksums de esa versión y que el binario coincide (skill **binary-release**). Una versión anterior a v0.5.92 no tiene firma y se rechaza.
+
 ## Compilar sin desplegar en Pull Requests
 
 ```yaml
