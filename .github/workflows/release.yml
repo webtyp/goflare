@@ -34,6 +34,10 @@ jobs:
           CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -trimpath -ldflags="-s -w -X main.Version=${GITHUB_REF_NAME}" -o dist/goflare-darwin-amd64 ./cmd/goflare
           CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags="-s -w -X main.Version=${GITHUB_REF_NAME}" -o dist/goflare-darwin-arm64 ./cmd/goflare
           CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w -X main.Version=${GITHUB_REF_NAME}" -o dist/goflare-windows-amd64.exe ./cmd/goflare
+      - name: Write the checksums
+        shell: bash
+        run: |
+          set -euo pipefail
           (cd dist && sha256sum * > checksums.txt)
           ls -l dist
       - name: Install cosign
