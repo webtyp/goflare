@@ -81,6 +81,8 @@ runs:
       uses: actions/setup-go@v6
       with:
         go-version-file: go.mod
+    - name: Install cosign
+      uses: sigstore/cosign-installer@v3
     - name: Resolve and download the goflare binary
       id: goflare
       shell: bash
@@ -115,14 +117,33 @@ runs:
           *) echo "goflare: unsupported platform: $(uname -s)-$(uname -m)" >&2; exit 1 ;;
         esac
 
-        url="https://github.com/webtyp/goflare/releases/download/${version}/${asset}"
+        base="https://github.com/webtyp/goflare/releases/download/${version}"
+        url="${base}/${asset}"
         dest="${RUNNER_TEMP}/goflare"
+        sums="${RUNNER_TEMP}/checksums.txt"
+        bundle="${RUNNER_TEMP}/checksums.txt.sigstore.json"
 
         if ! curl -fsSL "$url" -o "$dest"; then
           echo "goflare: no ${asset} binary in release ${version}." >&2
           echo "  URL: ${url}" >&2
-          echo "  The likely cause is that gorelease never ran for that tag." >&2
+          echo "  The likely cause is that the release workflow never ran for that tag." >&2
           echo "  Check https://github.com/webtyp/goflare/releases and pin a version that does have binaries via the 'version' input." >&2
+          exit 1
+        fi
+
+        # Never run a binary its release workflow did not sign (audit D17): cosign checks the keyless signature of the
+        # checksums for this tag, then the binary must match them.
+        if ! curl -fsSL "${base}/checksums.txt" -o "$sums" || ! curl -fsSL "${base}/checksums.txt.sigstore.json" -o "$bundle"; then
+          echo "goflare: release ${version} has no signed checksums; pin a signed release via the 'version' input." >&2
+          exit 1
+        fi
+        if ! cosign verify-blob --bundle "$bundle" --certificate-identity "https://github.com/webtyp/goflare/.github/workflows/release.yml@refs/tags/${version}" --certificate-oidc-issuer https://token.actions.githubusercontent.com "$sums"; then
+          echo "goflare: release ${version} is not signed by webtyp/goflare's release workflow." >&2
+          exit 1
+        fi
+        want="$(awk -v f="$asset" '$2 == f {print $1}' "$sums")"
+        if [ -z "$want" ] || [ "$(shasum -a 256 "$dest" | cut -d' ' -f1)" != "$want" ]; then
+          echo "goflare: ${asset} does not match the signed checksums of ${version}." >&2
           exit 1
         fi
 

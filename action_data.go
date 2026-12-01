@@ -6,12 +6,19 @@ import (
 	"fmt"
 
 	"webtyp.com/ghaction"
+	"webtyp.com/update"
 )
 
 const (
-	ActionFilePath     = "action.yml"
-	ReleaseAssetURLFmt = "https://github.com/webtyp/goflare/releases/download/%s/%s"
-	TinyGoCacheKeyFmt  = "tinygo-${{ runner.os }}-${{ runner.arch }}-%s"
+	ActionFilePath    = "action.yml"
+	TinyGoCacheKeyFmt = "tinygo-${{ runner.os }}-${{ runner.arch }}-%s"
+)
+
+// ReleaseRepo and BinaryName are where goflare is released and the binary's name: the release workflow
+// (gorelease.BinaryRelease, see tests/workflow_sync_test.go) publishes there and the action downloads from there.
+const (
+	ReleaseRepo = "webtyp/goflare"
+	BinaryName  = "goflare"
 )
 
 // GoflareAction builds the description of the goflare action.
@@ -39,21 +46,40 @@ if [ -z "$version" ]; then
 fi
 
 case "$(uname -s)-$(uname -m)" in
-  Linux-x86_64)  asset=goflare-linux-amd64 ;;
-  Linux-aarch64) asset=goflare-linux-arm64 ;;
-  Darwin-arm64)  asset=goflare-darwin-arm64 ;;
-  Darwin-x86_64) asset=goflare-darwin-amd64 ;;
+  Linux-x86_64)  asset=` + update.AssetName(BinaryName, update.Target{GOOS: "linux", GOARCH: "amd64"}) + ` ;;
+  Linux-aarch64) asset=` + update.AssetName(BinaryName, update.Target{GOOS: "linux", GOARCH: "arm64"}) + ` ;;
+  Darwin-arm64)  asset=` + update.AssetName(BinaryName, update.Target{GOOS: "darwin", GOARCH: "arm64"}) + ` ;;
+  Darwin-x86_64) asset=` + update.AssetName(BinaryName, update.Target{GOOS: "darwin", GOARCH: "amd64"}) + ` ;;
   *) echo "goflare: unsupported platform: $(uname -s)-$(uname -m)" >&2; exit 1 ;;
 esac
 
-url="https://github.com/webtyp/goflare/releases/download/${version}/${asset}"
+base="https://github.com/` + ReleaseRepo + `/releases/download/${version}"
+url="${base}/${asset}"
 dest="${RUNNER_TEMP}/goflare"
+sums="${RUNNER_TEMP}/` + update.ChecksumsAsset + `"
+bundle="${RUNNER_TEMP}/` + update.ChecksumsBundleAsset + `"
 
 if ! curl -fsSL "$url" -o "$dest"; then
   echo "goflare: no ${asset} binary in release ${version}." >&2
   echo "  URL: ${url}" >&2
-  echo "  The likely cause is that gorelease never ran for that tag." >&2
+  echo "  The likely cause is that the release workflow never ran for that tag." >&2
   echo "  Check https://github.com/webtyp/goflare/releases and pin a version that does have binaries via the 'version' input." >&2
+  exit 1
+fi
+
+# Never run a binary its release workflow did not sign (audit D17): cosign checks the keyless signature of the
+# checksums for this tag, then the binary must match them.
+if ! curl -fsSL "${base}/` + update.ChecksumsAsset + `" -o "$sums" || ! curl -fsSL "${base}/` + update.ChecksumsBundleAsset + `" -o "$bundle"; then
+  echo "goflare: release ${version} has no signed checksums; pin a signed release via the 'version' input." >&2
+  exit 1
+fi
+if ! ` + update.ReleaseOf(ReleaseRepo).CosignVerify("cosign", `"$bundle"`, `"$sums"`, "${version}") + `; then
+  echo "goflare: release ${version} is not signed by ` + ReleaseRepo + `'s release workflow." >&2
+  exit 1
+fi
+want="$(awk -v f="$asset" '$2 == f {print $1}' "$sums")"
+if [ -z "$want" ] || [ "$(shasum -a 256 "$dest" | cut -d' ' -f1)" != "$want" ]; then
+  echo "goflare: ${asset} does not match the signed checksums of ${version}." >&2
   exit 1
 fi
 
@@ -126,6 +152,10 @@ echo "version=${version}" >> "$GITHUB_OUTPUT"`
 				Uses:    ghaction.DefaultSetupGo,
 				With:    []ghaction.KeyValue{{Key: "go-version-file", Value: "go.mod"}},
 				Comment: "The version comes from the project go.mod, so the caller picks it, not us. setup-go also caches ~/go/pkg/mod and ~/.cache/go-build on its own, keyed off go.sum. Via ghaction preset (Node24).",
+			},
+			{
+				Name: "Install cosign",
+				Uses: update.CosignInstallerAction,
 			},
 			{
 				Name:  "Resolve and download the goflare binary",

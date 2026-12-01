@@ -8,11 +8,12 @@ import (
 
 	"webtyp.com/ghaction"
 	"webtyp.com/goflare"
+	"webtyp.com/gorelease"
 )
 
 func TestWorkflowsAreInSync(t *testing.T) {
 	relPath := filepath.Join("..", ".github", "workflows", "release.yml")
-	rel := goflare.ReleaseWorkflow()
+	rel := gorelease.BinaryRelease{Commands: []string{goflare.BinaryName}, MovesActionTag: "v1"}.Workflow() // also the action webtyp/goflare@v1
 	if changed, err := ghaction.SyncWorkflow(relPath, rel); err != nil {
 		t.Fatalf("sync release workflow: %v", err)
 	} else if changed {

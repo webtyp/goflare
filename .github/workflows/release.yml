@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write
 
 jobs:
   release:
@@ -28,29 +29,28 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64; do
-            os=${target%/*}
-            arch=${target#*/}
-            CGO_ENABLED=0 GOOS=$os GOARCH=$arch \
-              go build -trimpath -ldflags="-s -w" \
-              -o "dist/goflare-${os}-${arch}" ./cmd/goflare
-          done
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w -X main.Version=${GITHUB_REF_NAME}" -o dist/goflare-linux-amd64 ./cmd/goflare
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w -X main.Version=${GITHUB_REF_NAME}" -o dist/goflare-linux-arm64 ./cmd/goflare
+          CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -trimpath -ldflags="-s -w -X main.Version=${GITHUB_REF_NAME}" -o dist/goflare-darwin-amd64 ./cmd/goflare
+          CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags="-s -w -X main.Version=${GITHUB_REF_NAME}" -o dist/goflare-darwin-arm64 ./cmd/goflare
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w -X main.Version=${GITHUB_REF_NAME}" -o dist/goflare-windows-amd64.exe ./cmd/goflare
+          (cd dist && sha256sum * > checksums.txt)
           ls -l dist
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v3
+      - name: Sign the checksums (keyless)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cosign sign-blob --yes --new-bundle-format --bundle dist/checksums.txt.sigstore.json dist/checksums.txt
       - name: Publish the release
         shell: bash
         run: |
           set -euo pipefail
-          tag="${GITHUB_REF_NAME}"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" dist/* --clobber
-          else
-            gh release create "$tag" dist/* \
-              --title "$tag" \
-              --generate-notes
-          fi
+          gh release create "${GITHUB_REF_NAME}" dist/* --title "${GITHUB_REF_NAME}" --notes "${GITHUB_REF_NAME}"
         env:
           GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}'
-      - name: Move the v1 tag
+      - name: Move the v1 action tag
         shell: bash
         run: |
           set -euo pipefail
