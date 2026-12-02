@@ -114,7 +114,7 @@ require (
 	webtyp.com/crypto v0.0.33 // indirect
 	webtyp.com/css v0.4.30 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
-	webtyp.com/device v0.1.0 // indirect
+	webtyp.com/device v0.1.3 // indirect
 	webtyp.com/dom v0.13.34 // indirect
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/events v0.1.15 // indirect
