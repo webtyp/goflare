@@ -12,12 +12,12 @@ require (
 	webtyp.com/gorelease v0.1.39
 	webtyp.com/keyring v0.2.10
 	webtyp.com/lang v0.1.24
-	webtyp.com/model v0.2.26
+	webtyp.com/model v0.2.29
 	webtyp.com/modfind v0.0.11
 	webtyp.com/pwa v0.2.24
-	webtyp.com/router v0.5.13
+	webtyp.com/router v0.5.15
 	webtyp.com/server v0.2.148
-	webtyp.com/sitec v0.2.117
+	webtyp.com/sitec v0.2.119
 	webtyp.com/sqlt v0.0.21
 	webtyp.com/storage v0.2.8
 	webtyp.com/time v0.6.7
@@ -126,7 +126,7 @@ require (
 	webtyp.com/goesm v0.1.3 // indirect
 	webtyp.com/html v0.0.34 // indirect
 	webtyp.com/image v0.1.16 // indirect
-	webtyp.com/js v0.1.8 // indirect
+	webtyp.com/js v0.1.10 // indirect
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/minify/v2 v2.25.1 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
