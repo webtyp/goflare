@@ -20,7 +20,7 @@ require (
 	webtyp.com/sitec v0.2.119
 	webtyp.com/sqlt v0.0.21
 	webtyp.com/storage v0.2.8
-	webtyp.com/time v0.6.7
+	webtyp.com/time v0.6.8
 	webtyp.com/tinygo v1.0.2
 	webtyp.com/update v0.0.14
 )
