@@ -19,7 +19,7 @@ require (
 	webtyp.com/server v0.2.148
 	webtyp.com/sitec v0.2.120
 	webtyp.com/sqlt v0.0.21
-	webtyp.com/storage v0.2.8
+	webtyp.com/storage v0.2.9
 	webtyp.com/time v0.6.8
 	webtyp.com/tinygo v1.0.2
 	webtyp.com/update v0.0.14
