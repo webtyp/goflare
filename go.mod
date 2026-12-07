@@ -11,7 +11,7 @@ require (
 	webtyp.com/gobuild v0.0.29
 	webtyp.com/gorelease v0.1.39
 	webtyp.com/keyring v0.2.10
-	webtyp.com/lang v0.1.24
+	webtyp.com/lang v0.1.25
 	webtyp.com/model v0.2.30
 	webtyp.com/modfind v0.0.11
 	webtyp.com/pwa v0.2.24
