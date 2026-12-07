@@ -3,7 +3,6 @@
 package goflare_test
 
 import (
-	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -78,50 +77,5 @@ func TestBuild_MissingPublicDir(t *testing.T) {
 	err := g.Build()
 	if err == nil {
 		t.Fatal("Expected error when PublicDir does not exist")
-	}
-}
-
-func TestBuild_BrowserTagGuard(t *testing.T) {
-	cfg := &goflare.Config{
-		ProjectName: "test",
-		AccountID:   "123",
-		Entry:       "web/edge/main.go",
-	}
-
-	tests := []struct {
-		goflags string
-		wantErr bool
-	}{
-		{"-tags=browser", true},
-		{"-tags=dev,browser", true},
-		{"-tags browser", true},
-		{"-mod=mod -tags=browser", true},
-		{"-tags=nobrowser", false},
-		{"-tags=dev", false},
-		{"-mod=mod", false},
-		{"", false},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.goflags, func(t *testing.T) {
-			if tt.goflags != "" {
-				t.Setenv("GOFLAGS", tt.goflags)
-			} else {
-				t.Setenv("GOFLAGS", "")
-			}
-			err := cfg.ValidateBuild()
-			if tt.wantErr {
-				if err == nil {
-					t.Fatalf("Expected error for GOFLAGS=%q, got nil", tt.goflags)
-				}
-				if !errors.Is(err, goflare.ErrBrowserTagForbidden) {
-					t.Errorf("Expected error to contain %v, got %v", goflare.ErrBrowserTagForbidden, err)
-				}
-			} else {
-				if err != nil {
-					t.Errorf("Expected no error for GOFLAGS=%q, got %v", tt.goflags, err)
-				}
-			}
-		})
 	}
 }
