@@ -15,7 +15,7 @@ require (
 	webtyp.com/model v0.2.30
 	webtyp.com/modfind v0.0.11
 	webtyp.com/pwa v0.2.24
-	webtyp.com/router v0.5.15
+	webtyp.com/router v0.5.16
 	webtyp.com/server v0.2.148
 	webtyp.com/sitec v0.2.122
 	webtyp.com/sqlt v0.0.21
