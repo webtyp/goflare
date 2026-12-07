@@ -118,7 +118,7 @@ require (
 	webtyp.com/device v0.1.3 // indirect
 	webtyp.com/dom v0.13.35 // indirect
 	webtyp.com/escape v0.1.0 // indirect
-	webtyp.com/events v0.1.15 // indirect
+	webtyp.com/events v0.1.17 // indirect
 	webtyp.com/fetch v0.1.34 // indirect
 	webtyp.com/filepath v0.1.3 // indirect
 	webtyp.com/files v0.0.4 // indirect
