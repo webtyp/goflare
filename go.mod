@@ -133,6 +133,6 @@ require (
 	webtyp.com/msgtype v0.1.2 // indirect
 	webtyp.com/securityevent v0.0.2 // indirect
 	webtyp.com/selfupdate v0.0.23 // indirect
-	webtyp.com/svg v0.3.45 // indirect
+	webtyp.com/svg v0.3.46 // indirect
 	webtyp.com/webauthn v0.1.16 // indirect
 )
