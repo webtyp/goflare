@@ -12,7 +12,7 @@ require (
 	webtyp.com/gorelease v0.1.39
 	webtyp.com/keyring v0.2.10
 	webtyp.com/lang v0.1.25
-	webtyp.com/model v0.2.31
+	webtyp.com/model v0.2.32
 	webtyp.com/modfind v0.0.11
 	webtyp.com/pwa v0.2.24
 	webtyp.com/router v0.5.20
