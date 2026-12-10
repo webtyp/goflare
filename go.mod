@@ -10,7 +10,7 @@ require (
 	webtyp.com/ghaction v0.1.2
 	webtyp.com/gobuild v0.0.29
 	webtyp.com/gorelease v0.1.39
-	webtyp.com/keyring v0.2.10
+	webtyp.com/keyring v0.2.11
 	webtyp.com/lang v0.1.25
 	webtyp.com/model v0.2.34
 	webtyp.com/modfind v0.0.11
