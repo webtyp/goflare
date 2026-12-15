@@ -14,10 +14,10 @@ require (
 	webtyp.com/lang v0.1.25
 	webtyp.com/model v0.2.34
 	webtyp.com/modfind v0.0.11
-	webtyp.com/pwa v0.2.24
+	webtyp.com/pwa v0.2.59
 	webtyp.com/router v0.5.23
 	webtyp.com/server v0.2.158
-	webtyp.com/sitec v0.2.135
+	webtyp.com/sitec v0.2.136
 	webtyp.com/sqlt v0.0.21
 	webtyp.com/storage v0.2.9
 	webtyp.com/time v0.6.8
@@ -122,7 +122,7 @@ require (
 	webtyp.com/fetch v0.1.34 // indirect
 	webtyp.com/filepath v0.1.3 // indirect
 	webtyp.com/files v0.0.4 // indirect
-	webtyp.com/fmt v1.0.4 // indirect
+	webtyp.com/fmt v1.0.5 // indirect
 	webtyp.com/font v0.0.5 // indirect
 	webtyp.com/goesm v0.1.3 // indirect
 	webtyp.com/html v0.0.36 // indirect
