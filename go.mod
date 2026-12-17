@@ -9,15 +9,15 @@ require (
 	webtyp.com/deploy v0.2.120
 	webtyp.com/ghaction v0.1.2
 	webtyp.com/gobuild v0.0.29
-	webtyp.com/gorelease v0.1.92
+	webtyp.com/gorelease v0.1.93
 	webtyp.com/keyring v0.2.12
 	webtyp.com/lang v0.1.25
 	webtyp.com/model v0.2.36
 	webtyp.com/modfind v0.0.11
-	webtyp.com/pwa v0.2.64
+	webtyp.com/pwa v0.2.65
 	webtyp.com/router v0.5.28
-	webtyp.com/server v0.2.160
-	webtyp.com/sitec v0.2.142
+	webtyp.com/server v0.2.161
+	webtyp.com/sitec v0.2.143
 	webtyp.com/sqlt v0.0.35
 	webtyp.com/storage v0.2.16
 	webtyp.com/time v0.6.8
@@ -57,7 +57,7 @@ require (
 	webtyp.com/css v0.4.44 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
 	webtyp.com/device v0.1.4 // indirect
-	webtyp.com/dom v0.13.42 // indirect
+	webtyp.com/dom v0.13.47 // indirect
 	webtyp.com/env v0.1.7 // indirect
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/events v0.1.23 // indirect
