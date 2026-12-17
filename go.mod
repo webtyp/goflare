@@ -17,7 +17,7 @@ require (
 	webtyp.com/pwa v0.2.61
 	webtyp.com/router v0.5.25
 	webtyp.com/server v0.2.158
-	webtyp.com/sitec v0.2.138
+	webtyp.com/sitec v0.2.139
 	webtyp.com/sqlt v0.0.33
 	webtyp.com/storage v0.2.14
 	webtyp.com/time v0.6.8
