@@ -67,7 +67,7 @@ require (
 	webtyp.com/fmt v1.0.5 // indirect
 	webtyp.com/font v0.0.7 // indirect
 	webtyp.com/goesm v0.1.3 // indirect
-	webtyp.com/html v0.0.36 // indirect
+	webtyp.com/html v0.0.41 // indirect
 	webtyp.com/image v0.1.30 // indirect
 	webtyp.com/input v0.2.18 // indirect
 	webtyp.com/js v0.1.12 // indirect
@@ -75,7 +75,7 @@ require (
 	webtyp.com/minify/v2 v2.25.1 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
 	webtyp.com/securityevent v0.0.10 // indirect
-	webtyp.com/selfupdate v0.0.67 // indirect
-	webtyp.com/svg v0.3.46 // indirect
+	webtyp.com/selfupdate v0.0.68 // indirect
+	webtyp.com/svg v0.3.55 // indirect
 	webtyp.com/webauthn v0.1.35 // indirect
 )
