@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	webtyp.com/backoff v0.2.4
 	webtyp.com/cloudflare v0.0.102
-	webtyp.com/ddl v0.0.65
+	webtyp.com/ddl v0.0.66
 	webtyp.com/deploy v0.2.120
 	webtyp.com/ghaction v0.1.2
 	webtyp.com/gobuild v0.0.29
@@ -18,8 +18,8 @@ require (
 	webtyp.com/router v0.5.25
 	webtyp.com/server v0.2.158
 	webtyp.com/sitec v0.2.138
-	webtyp.com/sqlt v0.0.21
-	webtyp.com/storage v0.2.9
+	webtyp.com/sqlt v0.0.33
+	webtyp.com/storage v0.2.14
 	webtyp.com/time v0.6.8
 	webtyp.com/tinygo v1.0.2
 	webtyp.com/update v0.0.16
