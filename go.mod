@@ -3,19 +3,19 @@ module webtyp.com/goflare
 go 1.27.4
 
 require (
-	webtyp.com/backoff v0.2.4
+	webtyp.com/backoff v0.2.5
 	webtyp.com/cloudflare v0.0.102
 	webtyp.com/ddl v0.0.66
 	webtyp.com/deploy v0.2.120
 	webtyp.com/ghaction v0.1.2
 	webtyp.com/gobuild v0.0.29
-	webtyp.com/gorelease v0.1.89
+	webtyp.com/gorelease v0.1.90
 	webtyp.com/keyring v0.2.11
 	webtyp.com/lang v0.1.25
 	webtyp.com/model v0.2.35
 	webtyp.com/modfind v0.0.11
-	webtyp.com/pwa v0.2.61
-	webtyp.com/router v0.5.26
+	webtyp.com/pwa v0.2.62
+	webtyp.com/router v0.5.27
 	webtyp.com/server v0.2.158
 	webtyp.com/sitec v0.2.140
 	webtyp.com/sqlt v0.0.33
@@ -48,7 +48,7 @@ require (
 	webtyp.com/await v0.1.2 // indirect
 	webtyp.com/base64 v0.0.6 // indirect
 	webtyp.com/buildassets v0.0.1 // indirect
-	webtyp.com/calendar v0.1.0 // indirect
+	webtyp.com/calendar v0.1.1 // indirect
 	webtyp.com/color v0.1.18 // indirect
 	webtyp.com/command v0.0.4 // indirect
 	webtyp.com/context v0.0.23 // indirect
@@ -57,7 +57,7 @@ require (
 	webtyp.com/css v0.4.42 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
 	webtyp.com/device v0.1.3 // indirect
-	webtyp.com/dom v0.13.41 // indirect
+	webtyp.com/dom v0.13.42 // indirect
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/events v0.1.22 // indirect
 	webtyp.com/fetch v0.1.34 // indirect
@@ -74,7 +74,7 @@ require (
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/minify/v2 v2.25.1 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
-	webtyp.com/securityevent v0.0.10 // indirect
+	webtyp.com/securityevent v0.0.11 // indirect
 	webtyp.com/selfupdate v0.0.68 // indirect
 	webtyp.com/svg v0.3.55 // indirect
 	webtyp.com/webauthn v0.1.35 // indirect
