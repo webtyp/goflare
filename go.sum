@@ -151,5 +151,5 @@ webtyp.com/tinygo v1.0.2 h1:nvC/fgr/ceAa/445BeNlfIwJS38nhOO2mY4q/6cF1k4=
 webtyp.com/tinygo v1.0.2/go.mod h1:gMPL6hF9RX1OQUeNBwCTFhfQeGsTWJuwDoyV+6Qye1c=
 webtyp.com/update v0.0.16 h1:gRI7/fceUoio+Ra3DKH8KEk58gKrBnIqvbjo84JXmxA=
 webtyp.com/update v0.0.16/go.mod h1:n7y+nrx/LIYtsUFFTKCDBWDUbxPs6bpYh5SkseoTveU=
-webtyp.com/webauthn v0.1.16 h1:JgR4KiUgwnb0wmCTHjayiyWQEhV1BTAzEqeFwnmALZg=
-webtyp.com/webauthn v0.1.16/go.mod h1:U3ea6ePslpyNWtMyweq+NAslSaU+J9v1HYO3tGZwdvQ=
+webtyp.com/webauthn v0.1.35 h1:m45X84LZ6SBMac4yoBhlYDe+PfulS6JZFT/wD4dNGFk=
+webtyp.com/webauthn v0.1.35/go.mod h1:G/chX4hmlh11CtM8aHmSNvrvBFGhwkK7iw5AO4Get2A=

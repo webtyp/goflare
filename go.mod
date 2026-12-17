@@ -77,5 +77,5 @@ require (
 	webtyp.com/securityevent v0.0.10 // indirect
 	webtyp.com/selfupdate v0.0.67 // indirect
 	webtyp.com/svg v0.3.46 // indirect
-	webtyp.com/webauthn v0.1.16 // indirect
+	webtyp.com/webauthn v0.1.35 // indirect
 )
