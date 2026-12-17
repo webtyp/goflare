@@ -3,7 +3,7 @@ module webtyp.com/goflare
 go 1.27.4
 
 require (
-	webtyp.com/backoff v0.2.0
+	webtyp.com/backoff v0.2.4
 	webtyp.com/cloudflare v0.0.102
 	webtyp.com/ddl v0.0.65
 	webtyp.com/deploy v0.2.120
