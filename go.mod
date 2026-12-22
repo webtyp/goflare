@@ -9,15 +9,15 @@ require (
 	webtyp.com/deploy v0.2.120
 	webtyp.com/ghaction v0.1.2
 	webtyp.com/gobuild v0.0.29
-	webtyp.com/gorelease v0.1.106
+	webtyp.com/gorelease v0.1.107
 	webtyp.com/keyring v0.2.15
 	webtyp.com/lang v0.1.25
 	webtyp.com/model v0.2.36
 	webtyp.com/modfind v0.0.11
-	webtyp.com/pwa v0.2.70
+	webtyp.com/pwa v0.2.71
 	webtyp.com/router v0.5.29
-	webtyp.com/server v0.2.170
-	webtyp.com/sitec v0.2.156
+	webtyp.com/server v0.2.171
+	webtyp.com/sitec v0.2.157
 	webtyp.com/sqlt v0.0.35
 	webtyp.com/storage v0.2.16
 	webtyp.com/time v0.6.9
