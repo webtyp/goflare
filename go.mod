@@ -6,18 +6,18 @@ require (
 	webtyp.com/backoff v0.2.7
 	webtyp.com/cloudflare v0.0.102
 	webtyp.com/ddl v0.0.69
-	webtyp.com/deploy v0.2.125
+	webtyp.com/deploy v0.2.126
 	webtyp.com/ghaction v0.1.2
 	webtyp.com/gobuild v0.0.29
-	webtyp.com/gorelease v0.1.124
+	webtyp.com/gorelease v0.1.125
 	webtyp.com/keyring v0.2.17
-	webtyp.com/lang v0.1.28
+	webtyp.com/lang v0.1.29
 	webtyp.com/model v0.2.38
 	webtyp.com/modfind v0.0.12
-	webtyp.com/pwa v0.2.74
+	webtyp.com/pwa v0.2.75
 	webtyp.com/router v0.5.31
-	webtyp.com/server v0.2.178
-	webtyp.com/sitec v0.2.164
+	webtyp.com/server v0.2.179
+	webtyp.com/sitec v0.2.165
 	webtyp.com/sqlt v0.0.36
 	webtyp.com/storage v0.2.17
 	webtyp.com/time v0.6.10
@@ -45,18 +45,18 @@ require (
 	golang.org/x/text v0.44.0 // indirect
 	golang.org/x/tools v0.52.0 // indirect
 	howett.net/plist v1.0.0 // indirect
-	webtyp.com/appkitc v0.0.176 // indirect
+	webtyp.com/appkitc v0.0.177 // indirect
 	webtyp.com/artifacts v0.1.20 // indirect
 	webtyp.com/await v0.1.3 // indirect
 	webtyp.com/base64 v0.0.6 // indirect
 	webtyp.com/buildassets v0.0.1 // indirect
 	webtyp.com/calendar v0.1.1 // indirect
-	webtyp.com/color v0.1.23 // indirect
+	webtyp.com/color v0.1.24 // indirect
 	webtyp.com/command v0.0.4 // indirect
 	webtyp.com/context v0.0.25 // indirect
-	webtyp.com/country v0.0.8 // indirect
+	webtyp.com/country v0.0.9 // indirect
 	webtyp.com/crypto v0.0.34 // indirect
-	webtyp.com/css v0.4.47 // indirect
+	webtyp.com/css v0.4.48 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
 	webtyp.com/device v0.1.7 // indirect
 	webtyp.com/dom v0.13.48 // indirect
