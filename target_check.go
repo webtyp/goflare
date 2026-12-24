@@ -321,6 +321,14 @@ func (b bootstrap) check() (*cloudflareapi.Client, string, []deploy.Missing, err
 	if err != nil {
 		return nil, "", nil, err
 	}
+	if len(accounts) == 0 {
+		return nil, "", []deploy.Missing{{
+			Item:  textAccountHidden,
+			Why:   textAccountHiddenWhy,
+			Steps: []lang.Text{textAccountHiddenStep},
+			Fix:   deploy.FixManual,
+		}}, nil
+	}
 	if len(accounts) != 1 {
 		return nil, "", []deploy.Missing{{
 			Item:  textAccountLimit,

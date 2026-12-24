@@ -87,7 +87,11 @@ func (b bootstrap) session() (*cloudflareapi.Client, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	if len(ids) != 1 {
+	switch len(ids) {
+	case 0:
+		return nil, "", ErrNoAccountVisible
+	case 1:
+	default:
 		return nil, "", fmt.Errorf("%w: %d", ErrNotOneAccount, len(ids))
 	}
 	return client, ids[0], nil

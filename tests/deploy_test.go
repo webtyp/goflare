@@ -386,11 +386,10 @@ func TestDeploy_Both_ThreePhasesInOrderWithFullMetadataAndBindings(t *testing.T)
 	if !ok {
 		t.Fatalf("expected assets.config to be an object, got: %v", assets["config"])
 	}
-	// This fixture declares no routes file, so run_worker_first is empty:
-	// the derivation reads the project's declared routes, it does not guess.
-	runWorkerFirst, ok := config["run_worker_first"].([]any)
-	if !ok || len(runWorkerFirst) != 0 {
-		t.Errorf("expected run_worker_first = [], got: %v", config["run_worker_first"])
+	// This fixture declares no routes file, so no path runs the Worker first: Cloudflare takes false, never [].
+	// The derivation reads the project's declared routes, it does not guess.
+	if config["run_worker_first"] != false {
+		t.Errorf("expected run_worker_first = false, got: %v", config["run_worker_first"])
 	}
 
 	bindings, ok := captured.metadata["bindings"].([]any)

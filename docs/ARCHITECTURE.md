@@ -48,6 +48,7 @@ GoFlare is a Go library and CLI that bridges the gap between Go source code and 
 
 ### 5. Deployment (`cloudflare.go`, `assets.go`)
 - **HTTP client:** `webtyp.com/cloudflareapi` handles every call to the Cloudflare API v4 (requests, errors, assets upload, Worker upload, custom domains, tunnels, D1/R2 lookups).
+- **Site token:** `SiteToken` is a `deploy.SecretMaker`: from a bootstrap token the person pastes once in the deploy wizard, it creates a token limited to the account's Workers and the zone's routes, stores it where the deployment declares (`deploy.Created`) and retires older tokens of the same name.
 - **Worker + Assets Deploy:** Unified deployment via 3-phase Direct Upload (Asset Upload Session -> Chunked Uploads -> Worker Script PUT with metadata and asset JWT).
 - **Asset Headers:** Static assets with a content-hashed name automatically receive an `immutable` Cache-Control header via Cloudflare's `_headers` policy generated from `pwa.CacheControl`'s rule; `/artifacts/` is refused until R2 serving exists (D-PWA-16). The probe retries up to 5 times; the wait between attempts comes from `webtyp.com/backoff` (`RetryBackoff`, doubling).
 

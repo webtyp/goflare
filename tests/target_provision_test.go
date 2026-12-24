@@ -2,6 +2,7 @@ package goflare_test
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -243,7 +244,7 @@ func TestProvision_P3(t *testing.T) {
 
 	target, _ := goflare.NewTarget(goflare.TargetConfig{Personal: kr, RootDir: ".", BaseURL: srv.URL})
 	err := target.Provision(p, ci)
-	if err == nil || !strings.Contains(err.Error(), "ErrUnknownPermissionGroup") {
+	if !errors.Is(err, goflare.ErrUnknownPermissionGroup) {
 		t.Fatalf("expected ErrUnknownPermissionGroup, got: %v", err)
 	}
 }

@@ -2,6 +2,7 @@ package goflare_test
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -170,7 +171,7 @@ func TestConfig_C1_C2_V1_V2(t *testing.T) {
 
 	// C1: CI side config loading
 	_, err := goflare.LoadConfigFromEnv("")
-	if err == nil || !strings.Contains(err.Error(), "ErrInvalidVarLine") {
+	if !errors.Is(err, goflare.ErrInvalidVarLine) {
 		t.Fatalf("expected ErrInvalidVarLine on INVALID, got %v", err)
 	}
 
@@ -214,7 +215,7 @@ func TestConfig_C1_C2_V1_V2(t *testing.T) {
 	g2.SetLog(func(msgs ...any) {})
 	t.Setenv("CLOUDFLARE_API_TOKEN", "tok")
 	err = g2.Deploy()
-	if err == nil || !strings.Contains(err.Error(), "ErrD1NotFound") {
+	if !errors.Is(err, goflare.ErrD1NotFound) {
 		t.Fatalf("expected ErrD1NotFound, got %v", err)
 	}
 }

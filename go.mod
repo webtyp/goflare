@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	webtyp.com/backoff v0.2.7
 	webtyp.com/cloudflare v0.0.102
-	webtyp.com/cloudflareapi v0.0.2
+	webtyp.com/cloudflareapi v0.0.3
 	webtyp.com/ddl v0.0.69
 	webtyp.com/deploy v0.2.127
 	webtyp.com/ghaction v0.1.2

@@ -2,6 +2,7 @@ package goflare_test
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -17,11 +18,12 @@ import (
 
 // fakeTokenAPI answers the calls a SiteTokenMaker makes and records the tokens it creates and deletes.
 type fakeTokenAPI struct {
-	mu       sync.Mutex
-	zone     bool
-	created  []map[string]any
-	deleted  []string
-	existing []map[string]any
+	mu        sync.Mutex
+	zone      bool
+	noAccount bool // the token lacks Account Settings Read: GET /accounts lists nothing
+	created   []map[string]any
+	deleted   []string
+	existing  []map[string]any
 }
 
 func (f *fakeTokenAPI) start(t *testing.T) *httptest.Server {
@@ -36,6 +38,10 @@ func (f *fakeTokenAPI) start(t *testing.T) *httptest.Server {
 		case r.URL.Path == "/user/tokens/verify":
 			ok(w, map[string]any{"status": "active"})
 		case r.URL.Path == "/accounts":
+			if f.noAccount {
+				ok(w, []any{})
+				return
+			}
 			ok(w, []map[string]any{{"id": "a"}})
 		case r.URL.Path == "/zones":
 			if f.zone && r.URL.Query().Get("name") == "example.com" {
@@ -142,5 +148,21 @@ func TestSiteToken_CheckAsksForTheBootstrapTokenThenTheZone(t *testing.T) {
 
 	if _, err := siteTokenMaker(t, srv, true).Check(deploy.Plan{Name: "clinic"}, siteTokenSecret); err != goflare.ErrSiteTokenNeedsDomain {
 		t.Fatalf("no domain: err = %v", err)
+	}
+}
+
+// A bootstrap token without Account Settings Read sees no account: the check asks to add that permission, and making
+// the token says the same instead of «more than one account».
+func TestSiteToken_ABootstrapTokenThatSeesNoAccountAsksForAccountSettingsRead(t *testing.T) {
+	api := &fakeTokenAPI{zone: true, noAccount: true}
+	srv := api.start(t)
+	plan := deploy.Plan{Name: "clinic", Domain: "example.com"}
+
+	missing, err := siteTokenMaker(t, srv, true).Check(plan, siteTokenSecret)
+	if err != nil || len(missing) != 1 || missing[0].Fix != deploy.FixManual || missing[0].Item != "Cloudflare account access" {
+		t.Fatalf("check: %+v, %v", missing, err)
+	}
+	if _, err := siteTokenMaker(t, srv, true).Make(plan, siteTokenSecret); !errors.Is(err, goflare.ErrNoAccountVisible) {
+		t.Fatalf("make: err = %v, want ErrNoAccountVisible", err)
 	}
 }
