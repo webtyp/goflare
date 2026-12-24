@@ -10,7 +10,7 @@ require (
 	webtyp.com/deploy v0.2.128
 	webtyp.com/ghaction v0.1.2
 	webtyp.com/gobuild v0.0.29
-	webtyp.com/gorelease v0.1.133
+	webtyp.com/gorelease v0.1.134
 	webtyp.com/keyring v0.2.17
 	webtyp.com/lang v0.1.30
 	webtyp.com/model v0.2.39
@@ -18,7 +18,7 @@ require (
 	webtyp.com/pwa v0.2.77
 	webtyp.com/router v0.5.31
 	webtyp.com/server v0.2.181
-	webtyp.com/sitec v0.2.169
+	webtyp.com/sitec v0.2.170
 	webtyp.com/sqlt v0.0.36
 	webtyp.com/storage v0.2.17
 	webtyp.com/time v0.6.10
@@ -57,7 +57,7 @@ require (
 	webtyp.com/context v0.0.25 // indirect
 	webtyp.com/country v0.0.10 // indirect
 	webtyp.com/crypto v0.0.34 // indirect
-	webtyp.com/css v0.4.51 // indirect
+	webtyp.com/css v0.4.52 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
 	webtyp.com/device v0.1.7 // indirect
 	webtyp.com/dom v0.13.48 // indirect
