@@ -9,7 +9,7 @@ require (
 	webtyp.com/deploy v0.2.124
 	webtyp.com/ghaction v0.1.2
 	webtyp.com/gobuild v0.0.29
-	webtyp.com/gorelease v0.1.120
+	webtyp.com/gorelease v0.1.121
 	webtyp.com/keyring v0.2.17
 	webtyp.com/lang v0.1.27
 	webtyp.com/model v0.2.38
@@ -22,7 +22,7 @@ require (
 	webtyp.com/storage v0.2.17
 	webtyp.com/time v0.6.10
 	webtyp.com/tinygo v1.0.2
-	webtyp.com/update v0.0.19
+	webtyp.com/update v0.0.20
 )
 
 require (
@@ -45,6 +45,7 @@ require (
 	golang.org/x/text v0.44.0 // indirect
 	golang.org/x/tools v0.52.0 // indirect
 	howett.net/plist v1.0.0 // indirect
+	webtyp.com/appkitc v0.0.174 // indirect
 	webtyp.com/artifacts v0.1.20 // indirect
 	webtyp.com/await v0.1.3 // indirect
 	webtyp.com/base64 v0.0.6 // indirect
@@ -52,7 +53,7 @@ require (
 	webtyp.com/calendar v0.1.1 // indirect
 	webtyp.com/color v0.1.22 // indirect
 	webtyp.com/command v0.0.4 // indirect
-	webtyp.com/context v0.0.23 // indirect
+	webtyp.com/context v0.0.25 // indirect
 	webtyp.com/country v0.0.7 // indirect
 	webtyp.com/crypto v0.0.34 // indirect
 	webtyp.com/css v0.4.46 // indirect
@@ -70,6 +71,7 @@ require (
 	webtyp.com/font v0.0.8 // indirect
 	webtyp.com/git v0.0.15 // indirect
 	webtyp.com/goesm v0.1.3 // indirect
+	webtyp.com/gorun v0.0.29 // indirect
 	webtyp.com/html v0.0.42 // indirect
 	webtyp.com/image v0.1.39 // indirect
 	webtyp.com/input v0.2.20 // indirect
@@ -78,6 +80,6 @@ require (
 	webtyp.com/minify/v2 v2.25.1 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
 	webtyp.com/securityevent v0.0.15 // indirect
-	webtyp.com/selfupdate v0.0.73 // indirect
+	webtyp.com/selfupdate v0.0.74 // indirect
 	webtyp.com/svg v0.3.56 // indirect
 )
