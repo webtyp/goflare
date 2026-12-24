@@ -9,7 +9,7 @@ require (
 	webtyp.com/deploy v0.2.124
 	webtyp.com/ghaction v0.1.2
 	webtyp.com/gobuild v0.0.29
-	webtyp.com/gorelease v0.1.122
+	webtyp.com/gorelease v0.1.123
 	webtyp.com/keyring v0.2.17
 	webtyp.com/lang v0.1.27
 	webtyp.com/model v0.2.38
@@ -69,7 +69,7 @@ require (
 	webtyp.com/filetype v0.1.5 // indirect
 	webtyp.com/fmt v1.0.5 // indirect
 	webtyp.com/font v0.0.8 // indirect
-	webtyp.com/git v0.0.15 // indirect
+	webtyp.com/git v0.0.16 // indirect
 	webtyp.com/goesm v0.1.3 // indirect
 	webtyp.com/gorun v0.0.29 // indirect
 	webtyp.com/html v0.0.42 // indirect
