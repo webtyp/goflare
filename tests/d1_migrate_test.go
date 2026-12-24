@@ -1,5 +1,3 @@
-//go:build !wasm
-
 package goflare_test
 
 import (
@@ -9,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"webtyp.com/cloudflareapi"
 	"webtyp.com/ddl"
 	"webtyp.com/goflare"
 	"webtyp.com/model"
@@ -81,7 +80,7 @@ func TestD1Migrator_ExecSuccessAndAuthHeader(t *testing.T) {
 	})
 	defer server.Close()
 
-	client := &goflare.CfClient{Token: "my-secret-token", BaseURL: server.URL, HttpClient: http.DefaultClient}
+	client := cloudflareapi.New("my-secret-token").WithBaseURL(server.URL)
 	conn := goflare.NewD1MigratorFromClient(client, "acc", "db")
 
 	if _, err := conn.Exec("CREATE TABLE sample (id TEXT PRIMARY KEY);"); err != nil {
@@ -103,7 +102,7 @@ func TestD1Migrator_ErrorEnvelope(t *testing.T) {
 	})
 	defer server.Close()
 
-	client := &goflare.CfClient{Token: "token", BaseURL: server.URL, HttpClient: http.DefaultClient}
+	client := cloudflareapi.New("token").WithBaseURL(server.URL)
 	conn := goflare.NewD1MigratorFromClient(client, "acc", "db")
 
 	_, err := conn.Exec("SELCT 1;")
@@ -137,7 +136,7 @@ func TestD1Migrator_EndToEndDDLSync(t *testing.T) {
 	})
 	defer server.Close()
 
-	client := &goflare.CfClient{Token: "token", BaseURL: server.URL, HttpClient: http.DefaultClient}
+	client := cloudflareapi.New("token").WithBaseURL(server.URL)
 	conn := goflare.NewD1MigratorFromClient(client, "acc", "db")
 	db := ddl.New(conn, sqlt.NewCompiler())
 
@@ -167,7 +166,7 @@ func TestD1Migrator_ExecReportsRowsChanged(t *testing.T) {
 	})
 	defer server.Close()
 
-	client := &goflare.CfClient{Token: "token", BaseURL: server.URL, HttpClient: http.DefaultClient}
+	client := cloudflareapi.New("token").WithBaseURL(server.URL)
 	conn := goflare.NewD1MigratorFromClient(client, "acc", "db")
 
 	res, err := conn.Exec("UPDATE sample SET v = 1;")
@@ -183,7 +182,7 @@ func TestD1Migrator_ExecWithoutCountIsAnError(t *testing.T) {
 	})
 	defer server.Close()
 
-	client := &goflare.CfClient{Token: "token", BaseURL: server.URL, HttpClient: http.DefaultClient}
+	client := cloudflareapi.New("token").WithBaseURL(server.URL)
 	conn := goflare.NewD1MigratorFromClient(client, "acc", "db")
 
 	res, err := conn.Exec("UPDATE sample SET v = 1;")

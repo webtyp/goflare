@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"net/http"
 
+	"webtyp.com/cloudflareapi"
 	"webtyp.com/ddl"
 	"webtyp.com/storage"
 )
@@ -14,7 +14,7 @@ import (
 // D1 database from CI or a developer machine — outside a Worker, where the
 // webtyp/cloudflare/d1.NewEdge binding does not exist.
 //
-// It builds on CfClient rather than a second HTTP implementation: Bearer
+// It builds on cloudflareapi.Client rather than a second HTTP implementation: Bearer
 // auth and {success,errors,result} envelope parsing are already correct in
 // cloudflare.go's parseCFResponse. This repo is where that belongs — see
 // webtyp/cloudflare/AGENTS.md, "no tooling code, ever, regardless of
@@ -28,14 +28,14 @@ func NewD1Migrator(accountID, databaseID, apiToken string) (ddl.Execer, error) {
 	if accountID == "" || databaseID == "" || apiToken == "" {
 		return nil, fmt.Errorf("goflare: NewD1Migrator requires accountID, databaseID and apiToken")
 	}
-	client := &CfClient{Token: apiToken, BaseURL: cfAPIBase, HttpClient: http.DefaultClient}
+	client := cloudflareapi.New(apiToken).WithBaseURL(cloudflareapi.DefaultBaseURL)
 	return NewD1MigratorFromClient(client, accountID, databaseID), nil
 }
 
 // NewD1MigratorFromClient is the test seam: it takes an already-constructed
-// CfClient (whose BaseURL can point at an httptest.Server) instead of
+// cloudflareapi.Client (whose base URL can point at an httptest.Server) instead of
 // building one from real credentials.
-func NewD1MigratorFromClient(client *CfClient, accountID, databaseID string) ddl.Execer {
+func NewD1MigratorFromClient(client *cloudflareapi.Client, accountID, databaseID string) ddl.Execer {
 	return &d1Migrator{
 		client: client,
 		path:   fmt.Sprintf("/accounts/%s/d1/database/%s/query", accountID, databaseID),
@@ -46,15 +46,15 @@ func NewD1MigratorFromClient(client *CfClient, accountID, databaseID string) ddl
 // second argument (sqlt.NewCompiler()), and without storage.Compiler this
 // type cannot be mistaken for a queryable connection.
 type d1Migrator struct {
-	client *CfClient
+	client *cloudflareapi.Client
 	path   string
 }
 
 // errNoChanges means the D1 answer carried no result[0].meta.changes: the count of rows is never guessed.
 var errNoChanges = errors.New("d1: the query answer has no result[0].meta.changes")
 
-// Exec POSTs one statement to D1's Query API via CfClient and reports
-// whether it applied. CfClient.post already decodes the {success,errors,
+// Exec POSTs one statement to D1's Query API via cloudflareapi.Client and reports
+// whether it applied. Client.Post already decodes the {success,errors,
 // result} envelope and returns a descriptive error on failure — Exec adds
 // nothing of its own beyond the request body.
 func (m *d1Migrator) Exec(query string, args ...any) (storage.Result, error) {
@@ -67,7 +67,7 @@ func (m *d1Migrator) Exec(query string, args ...any) (storage.Result, error) {
 	if err != nil {
 		return storage.Affected(0), err
 	}
-	resBody, err := m.client.post(m.path, body)
+	resBody, err := m.client.Post(m.path, body)
 	if err != nil {
 		return storage.Affected(0), err
 	}

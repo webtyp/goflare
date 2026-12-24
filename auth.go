@@ -2,9 +2,10 @@ package goflare
 
 import (
 	"fmt"
-	"net/http"
 	"os"
 	"strings"
+
+	"webtyp.com/cloudflareapi"
 )
 
 var errNoToken = fmt.Errorf("CLOUDFLARE_API_TOKEN is not defined.\n" +
@@ -45,17 +46,13 @@ func (g *Goflare) verifyPath(token string) (string, error) {
 }
 
 func (g *Goflare) validateToken(token string) error {
-	client := &CfClient{
-		Token:      token,
-		HttpClient: http.DefaultClient,
-		BaseURL:    g.BaseURL,
-	}
+	client := cloudflareapi.New(token).WithBaseURL(g.BaseURL)
 
 	path, err := g.verifyPath(token)
 	if err != nil {
 		return err
 	}
-	if _, err := client.get(path); err != nil {
+	if _, err := client.Get(path); err != nil {
 		return fmt.Errorf(
 			"%w\n\nToken validation failed. Check:\n"+
 				"  - Token is not expired\n"+

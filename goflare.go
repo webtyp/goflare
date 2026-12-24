@@ -4,6 +4,7 @@ import (
 	"runtime/debug"
 	"time"
 
+	"webtyp.com/cloudflareapi"
 	"webtyp.com/deploy"
 	"webtyp.com/sitec"
 )
@@ -106,7 +107,7 @@ func New(cfg *Config) *Goflare {
 	g := &Goflare{
 		siteBuilder:  buildSite,
 		Config:       cfg,
-		BaseURL:      cfAPIBase,
+		BaseURL:      cloudflareapi.DefaultBaseURL,
 		RetryBackoff: time.Second,
 	}
 

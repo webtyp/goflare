@@ -1,12 +1,10 @@
 package goflare
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
-	"mime/multipart"
-	"net/textproto"
 
+	"webtyp.com/cloudflareapi"
 	"webtyp.com/deploy"
 )
 
@@ -18,7 +16,7 @@ const placeholderWorker = `export default { fetch() { return new Response("", {s
 // runtimeDestination puts Worker secrets with the person's bootstrap token,
 // never the CI token. err holds a session failure, returned by every call.
 type runtimeDestination struct {
-	client    *CfClient
+	client    *cloudflareapi.Client
 	accountID string
 	script    string
 	err       error
@@ -34,9 +32,9 @@ func (r *runtimeDestination) secretNames() (names []string, exists bool, err err
 	if r.err != nil {
 		return nil, false, r.err
 	}
-	res, err := r.client.get(r.secretsPath())
+	res, err := r.client.Get(r.secretsPath())
 	if err != nil {
-		if isNotFound(err) {
+		if cloudflareapi.IsNotFound(err) {
 			return nil, false, nil
 		}
 		return nil, false, fmt.Errorf("list Worker secrets: %w", err)
@@ -84,47 +82,29 @@ func (r *runtimeDestination) Put(key, value string) error {
 	if err != nil {
 		return err
 	}
-	if _, err := r.client.put(r.secretsPath(), body); err != nil {
+	if _, err := r.client.Put(r.secretsPath(), body); err != nil {
 		return fmt.Errorf("put Worker secret %s: %w", key, err)
 	}
 	return nil
 }
 
 func (r *runtimeDestination) uploadPlaceholder() error {
-	var buf bytes.Buffer
-	mw := multipart.NewWriter(&buf)
-	metadata, err := json.Marshal(map[string]any{
-		"main_module":        "index.js",
-		"compatibility_date": DefaultCompatibilityDate,
+	err := r.client.UploadWorker(r.accountID, r.script, cloudflareapi.Worker{
+		CompatibilityDate: DefaultCompatibilityDate,
+		MainModule:        placeholderModule,
+		Modules:           []cloudflareapi.Module{{Name: placeholderModule, Content: []byte(placeholderWorker)}},
 	})
 	if err != nil {
-		return err
-	}
-	if err := mw.WriteField("metadata", string(metadata)); err != nil {
-		return err
-	}
-	h := make(textproto.MIMEHeader)
-	h.Set("Content-Disposition", `form-data; name="index.js"; filename="index.js"`)
-	h.Set("Content-Type", contentTypeESModule)
-	part, err := mw.CreatePart(h)
-	if err != nil {
-		return err
-	}
-	if _, err := part.Write([]byte(placeholderWorker)); err != nil {
-		return err
-	}
-	if err := mw.Close(); err != nil {
-		return err
-	}
-	path := fmt.Sprintf("/accounts/%s/workers/scripts/%s", r.accountID, r.script)
-	if _, err := r.client.putMultipart(path, &buf, mw.FormDataContentType()); err != nil {
 		return fmt.Errorf("upload placeholder Worker: %w", err)
 	}
 	return nil
 }
 
+// placeholderModule is the name of the placeholder Worker's only module.
+const placeholderModule = "index.js"
+
 // Runtime is where ToRuntime secrets go: the Worker's secrets.
 func (t *Target) Runtime(p deploy.Plan) deploy.Destination {
-	client, accountID, err := t.session()
+	client, accountID, err := t.boot().session()
 	return &runtimeDestination{client: client, accountID: accountID, script: p.Name, err: err}
 }

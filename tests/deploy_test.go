@@ -1,5 +1,3 @@
-//go:build !wasm
-
 package goflare_test
 
 import (
@@ -10,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"webtyp.com/cloudflareapi"
 	"webtyp.com/router/routescan"
 
 	"webtyp.com/goflare"
@@ -314,7 +314,7 @@ func TestDeploy_Both_ThreePhasesInOrderWithFullMetadataAndBindings(t *testing.T)
 	if err != nil {
 		t.Fatalf("failed to read seeded index.html: %v", err)
 	}
-	indexHash := goflare.ExportAssetHash(indexContent, "html")
+	indexHash := cloudflareapi.AssetHash(indexContent, "html")
 
 	var callOrder []string
 	var captured capturedMetadata
@@ -431,7 +431,7 @@ func TestDeploy_SendsHeadersInAssetsConfig(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		if strings.Contains(r.URL.Path, "/assets-upload-session") {
 			w.WriteHeader(http.StatusOK)
-			fmt.Fprintf(w, `{"success":true,"result":{"jwt":"session","buckets":[["%s"]]}}`, goflare.ExportAssetHash([]byte("body{}"), "css"))
+			fmt.Fprintf(w, `{"success":true,"result":{"jwt":"session","buckets":[["%s"]]}}`, cloudflareapi.AssetHash([]byte("body{}"), "css"))
 		} else if strings.Contains(r.URL.Path, "/workers/assets/upload") {
 			w.WriteHeader(http.StatusOK)
 			w.Write([]byte(`{"success":true,"result":{"jwt":"completion-jwt"}}`))

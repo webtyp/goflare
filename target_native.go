@@ -4,10 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"net/http"
-	"net/url"
-	"strings"
 
+	"webtyp.com/cloudflareapi"
 	"webtyp.com/deploy"
 	"webtyp.com/keyring"
 )
@@ -35,7 +33,7 @@ func NewTarget(cfg TargetConfig) (*Target, error) {
 		return nil, ErrNoRootDir
 	}
 	if cfg.BaseURL == "" {
-		cfg.BaseURL = cfAPIBase
+		cfg.BaseURL = cloudflareapi.DefaultBaseURL
 	}
 	return &Target{cfg: cfg}, nil
 }
@@ -50,10 +48,19 @@ func accountTokenName(p deploy.Plan) string {
 	return "webtyp-deploy-" + p.Name
 }
 
-// bootstrapToken reads the bootstrap token from the person's keyring. An
+// bootstrap is the person's bootstrap token, in their own keyring, and the API it opens a session on. The deploy
+// Target and the SiteToken maker both start from it.
+type bootstrap struct {
+	personal *keyring.Keyring
+	baseURL  string
+}
+
+func (t *Target) boot() bootstrap { return bootstrap{personal: t.cfg.Personal, baseURL: t.cfg.BaseURL} }
+
+// token reads the bootstrap token from the person's keyring. An
 // absent entry is "" with no error; any other keyring failure is returned.
-func (t *Target) bootstrapToken() (string, error) {
-	token, err := t.cfg.Personal.Get(KeyBootstrapToken)
+func (b bootstrap) token() (string, error) {
+	token, err := b.personal.Get(KeyBootstrapToken)
 	if err != nil && !errors.Is(err, keyring.ErrNotFound) {
 		return "", fmt.Errorf("read bootstrap token: %w", err)
 	}
@@ -61,21 +68,21 @@ func (t *Target) bootstrapToken() (string, error) {
 }
 
 // client builds a Cloudflare client authenticated with token.
-func (t *Target) client(token string) *CfClient {
-	return &CfClient{Token: token, BaseURL: t.cfg.BaseURL, HttpClient: http.DefaultClient}
+func (b bootstrap) client(token string) *cloudflareapi.Client {
+	return cloudflareapi.New(token).WithBaseURL(b.baseURL)
 }
 
 // session returns a client authenticated with the person's bootstrap token
 // and the one account it is limited to.
-func (t *Target) session() (*CfClient, string, error) {
-	token, err := t.bootstrapToken()
+func (b bootstrap) session() (*cloudflareapi.Client, string, error) {
+	token, err := b.token()
 	if err != nil {
 		return nil, "", err
 	}
 	if token == "" {
 		return nil, "", ErrNoBootstrapToken
 	}
-	client := t.client(token)
+	client := b.client(token)
 	ids, err := listAccounts(client)
 	if err != nil {
 		return nil, "", err
@@ -86,14 +93,8 @@ func (t *Target) session() (*CfClient, string, error) {
 	return client, ids[0], nil
 }
 
-// isNotFound reports whether err is a Cloudflare API 404.
-func isNotFound(err error) bool {
-	var ce *cfError
-	return errors.As(err, &ce) && ce.Status == http.StatusNotFound
-}
-
-func listAccounts(client *CfClient) ([]string, error) {
-	res, err := client.get("/accounts")
+func listAccounts(client *cloudflareapi.Client) ([]string, error) {
+	res, err := client.Get("/accounts")
 	if err != nil {
 		return nil, fmt.Errorf("list accounts: %w", err)
 	}
@@ -110,63 +111,6 @@ func listAccounts(client *CfClient) ([]string, error) {
 	return ids, nil
 }
 
-// d1Exists reports whether a D1 database with exactly that name exists.
-func d1Exists(client *CfClient, accountID, name string) (bool, error) {
-	res, err := client.get(fmt.Sprintf("/accounts/%s/d1/database?name=%s", accountID, url.QueryEscape(name)))
-	if err != nil {
-		return false, fmt.Errorf("look up D1 database %s: %w", name, err)
-	}
-	var dbs []struct {
-		Name string `json:"name"`
-	}
-	if err := json.Unmarshal(res, &dbs); err != nil {
-		return false, fmt.Errorf("parse D1 lookup: %w", err)
-	}
-	for _, db := range dbs {
-		if db.Name == name {
-			return true, nil
-		}
-	}
-	return false, nil
-}
-
-// r2Exists reports whether the R2 bucket exists (404 → false).
-func r2Exists(client *CfClient, accountID, name string) (bool, error) {
-	_, err := client.get(fmt.Sprintf("/accounts/%s/r2/buckets/%s", accountID, url.PathEscape(name)))
-	if err == nil {
-		return true, nil
-	}
-	if isNotFound(err) {
-		return false, nil
-	}
-	return false, fmt.Errorf("look up R2 bucket %s: %w", name, err)
-}
-
-// findZone returns the ID of the account zone that holds domain, trying the
-// domain itself and then each parent ("a.b.example.co.uk" → … → "co.uk"), so
-// multi-label public suffixes need no suffix list. "" when none matches.
-func findZone(client *CfClient, accountID, domain string) (string, error) {
-	labels := strings.Split(strings.TrimSuffix(domain, "."), ".")
-	for i := 0; i+2 <= len(labels); i++ {
-		name := strings.Join(labels[i:], ".")
-		res, err := client.get(fmt.Sprintf("/zones?name=%s&account.id=%s", url.QueryEscape(name), url.QueryEscape(accountID)))
-		if err != nil {
-			return "", fmt.Errorf("look up zone %s: %w", name, err)
-		}
-		var zones []struct {
-			ID   string `json:"id"`
-			Name string `json:"name"`
-		}
-		if err := json.Unmarshal(res, &zones); err != nil {
-			return "", fmt.Errorf("parse zones: %w", err)
-		}
-		if len(zones) > 0 {
-			return zones[0].ID, nil
-		}
-	}
-	return "", nil
-}
-
 // accountToken is one entry of GET /accounts/{a}/tokens.
 type accountToken struct {
 	ID       string           `json:"id"`
@@ -176,8 +120,8 @@ type accountToken struct {
 }
 
 // tokensNamed lists the account tokens called name.
-func tokensNamed(client *CfClient, accountID, name string) ([]accountToken, error) {
-	res, err := client.get(fmt.Sprintf("/accounts/%s/tokens", accountID))
+func tokensNamed(client *cloudflareapi.Client, accountID, name string) ([]accountToken, error) {
+	res, err := client.Get(fmt.Sprintf("/accounts/%s/tokens", accountID))
 	if err != nil {
 		return nil, fmt.Errorf("list account tokens: %w", err)
 	}
@@ -197,29 +141,41 @@ func tokensNamed(client *CfClient, accountID, name string) ([]accountToken, erro
 // replaceAccountToken creates a new account token for p, puts its value in ci
 // and, only after that succeeded, deletes the previous tokens of that name.
 // The value is never stored locally nor logged.
-func replaceAccountToken(client *CfClient, accountID string, p deploy.Plan, policies []map[string]any, old []accountToken, ci deploy.Destination) error {
-	body, err := json.Marshal(map[string]any{
-		"name":     accountTokenName(p),
-		"policies": policies,
-	})
+func replaceAccountToken(client *cloudflareapi.Client, accountID string, p deploy.Plan, policies []map[string]any, old []accountToken, ci deploy.Destination) error {
+	value, err := createAccountToken(client, accountID, accountTokenName(p), policies)
 	if err != nil {
 		return err
 	}
-	res, err := client.post(fmt.Sprintf("/accounts/%s/tokens", accountID), body)
+	if err := ci.Put("CLOUDFLARE_API_TOKEN", value); err != nil {
+		return fmt.Errorf("put CLOUDFLARE_API_TOKEN to CI: %w", err)
+	}
+	return deleteAccountTokens(client, accountID, old)
+}
+
+// createAccountToken creates the account token name with policies and returns its value, which Cloudflare shows only
+// in this answer.
+func createAccountToken(client *cloudflareapi.Client, accountID, name string, policies []map[string]any) (string, error) {
+	body, err := json.Marshal(map[string]any{"name": name, "policies": policies})
 	if err != nil {
-		return fmt.Errorf("create account token: %w", err)
+		return "", err
+	}
+	res, err := client.Post(fmt.Sprintf("/accounts/%s/tokens", accountID), body)
+	if err != nil {
+		return "", fmt.Errorf("create account token: %w", err)
 	}
 	var created struct {
 		Value string `json:"value"`
 	}
 	if err := json.Unmarshal(res, &created); err != nil || created.Value == "" {
-		return fmt.Errorf("create account token: response carries no token value")
+		return "", fmt.Errorf("create account token: response carries no token value")
 	}
-	if err := ci.Put("CLOUDFLARE_API_TOKEN", created.Value); err != nil {
-		return fmt.Errorf("put CLOUDFLARE_API_TOKEN to CI: %w", err)
-	}
+	return created.Value, nil
+}
+
+// deleteAccountTokens deletes the tokens old.
+func deleteAccountTokens(client *cloudflareapi.Client, accountID string, old []accountToken) error {
 	for _, tk := range old {
-		if _, err := client.delete(fmt.Sprintf("/accounts/%s/tokens/%s", accountID, tk.ID)); err != nil {
+		if _, err := client.Delete(fmt.Sprintf("/accounts/%s/tokens/%s", accountID, tk.ID)); err != nil {
 			return fmt.Errorf("delete previous account token %s: %w", tk.ID, err)
 		}
 	}

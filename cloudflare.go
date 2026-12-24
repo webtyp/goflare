@@ -1,125 +1,21 @@
 package goflare
 
 import (
-	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
-	"mime/multipart"
 	"net/http"
-	"net/textproto"
-	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
 	"time"
 
 	"webtyp.com/backoff"
+	"webtyp.com/cloudflareapi"
 	webtime "webtyp.com/time"
 )
 
-const cfAPIBase = "https://api.cloudflare.com/client/v4"
-
 const ErrMsgRateLimitPermission = "rate limit: the Cloudflare API token cannot edit the zone's rate limiting rules — grant it \"Zone → Zone WAF → Edit\" (the deploy refuses to ship an unthrottled API)"
-
-const (
-	contentTypeESModule = "application/javascript+module"
-)
-
-type CfClient struct {
-	Token      string
-	BaseURL    string // default: cfAPIBase; overridden in tests
-	HttpClient *http.Client
-}
-
-func (c *CfClient) get(path string) ([]byte, error) {
-	return c.do(http.MethodGet, path, nil)
-}
-
-func (c *CfClient) post(path string, body []byte) ([]byte, error) {
-	return c.do(http.MethodPost, path, bytes.NewReader(body))
-}
-
-func (c *CfClient) put(path string, body []byte) ([]byte, error) {
-	return c.do(http.MethodPut, path, bytes.NewReader(body))
-}
-
-func (c *CfClient) delete(path string) ([]byte, error) {
-	return c.do(http.MethodDelete, path, nil)
-}
-
-func (c *CfClient) putMultipart(path string, body io.Reader, contentType string) ([]byte, error) {
-	return c.doMultipart(http.MethodPut, path, body, contentType)
-}
-
-func (c *CfClient) postMultipart(path string, body io.Reader, contentType string) ([]byte, error) {
-	return c.doMultipart(http.MethodPost, path, body, contentType)
-}
-
-func (c *CfClient) doMultipart(method, path string, body io.Reader, contentType string) ([]byte, error) {
-	req, err := http.NewRequest(method, c.BaseURL+path, body)
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("Authorization", "Bearer "+c.Token)
-	req.Header.Set("Content-Type", contentType)
-
-	resp, err := c.HttpClient.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	return parseCFResponse(method, path, resp)
-}
-
-func (c *CfClient) do(method, path string, body io.Reader) ([]byte, error) {
-	req, err := http.NewRequest(method, c.BaseURL+path, body)
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("Authorization", "Bearer "+c.Token)
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
-	}
-
-	resp, err := c.HttpClient.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	return parseCFResponse(method, path, resp)
-}
-
-func detectContentType(filename string) string {
-	ext := strings.ToLower(filepath.Ext(filename))
-	switch ext {
-	case ".html":
-		return "text/html"
-	case ".css":
-		return "text/css"
-	case ".js":
-		return "application/javascript"
-	case ".json":
-		return "application/json"
-	case ".png":
-		return "image/png"
-	case ".jpg", ".jpeg":
-		return "image/jpeg"
-	case ".svg":
-		return "image/svg+xml"
-	case ".ico":
-		return "image/x-icon"
-	case ".wasm":
-		return "application/wasm"
-	case ".txt":
-		return "text/plain"
-	default:
-		return "application/octet-stream"
-	}
-}
 
 // D1ID resolves Config.D1Name to its database ID with the CI token
 // (CLOUDFLARE_API_TOKEN). It backs `goflare d1-id`.
@@ -128,53 +24,32 @@ func (g *Goflare) D1ID() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return g.getD1ID(&CfClient{Token: token, BaseURL: g.BaseURL, HttpClient: http.DefaultClient})
+	return g.getD1ID(cloudflareapi.New(token).WithBaseURL(g.BaseURL))
 }
 
-func (g *Goflare) getD1ID(client *CfClient) (string, error) {
+func (g *Goflare) getD1ID(client *cloudflareapi.Client) (string, error) {
 	if g.Config.D1Name == "" {
 		return "", fmt.Errorf("%w (set %s)", ErrNoD1Name, EnvKeyD1Name)
 	}
 	if g.Config.AccountID == "" {
 		return "", fmt.Errorf("AccountID is required (set %s env var)", EnvKeyAccountID)
 	}
-	res, err := client.get(fmt.Sprintf("/accounts/%s/d1/database?name=%s", g.Config.AccountID, url.QueryEscape(g.Config.D1Name)))
+	id, found, err := client.D1DatabaseID(g.Config.AccountID, g.Config.D1Name)
 	if err != nil {
 		return "", err
 	}
-
-	var result []struct {
-		UUID string `json:"uuid"`
-		Name string `json:"name"`
+	if found {
+		return id, nil
 	}
-	if err := json.Unmarshal(res, &result); err != nil {
-		return "", fmt.Errorf("failed to parse D1 lookup response: %w", err)
-	}
-
-	for _, db := range result {
-		if db.Name == g.Config.D1Name {
-			return db.UUID, nil
-		}
-	}
-
 	return "", fmt.Errorf("%w: database '%s' not found", ErrD1NotFound, g.Config.D1Name)
 }
 
-func (g *Goflare) getWorkerSubdomain(client *CfClient) string {
-	path := fmt.Sprintf("/accounts/%s/workers/subdomain", g.Config.AccountID)
-	data, err := client.get(path)
+func (g *Goflare) getWorkerSubdomain(client *cloudflareapi.Client) string {
+	subdomain, err := client.WorkersDevSubdomain(g.Config.AccountID)
 	if err != nil {
 		return "<your-subdomain>"
 	}
-	var result struct {
-		Result struct {
-			Subdomain string `json:"subdomain"`
-		} `json:"result"`
-	}
-	if err := json.Unmarshal(data, &result); err != nil {
-		return "<your-subdomain>"
-	}
-	return result.Result.Subdomain
+	return subdomain
 }
 
 func hasFilesInDir(dir string) bool {
@@ -202,11 +77,7 @@ func (g *Goflare) Deploy() error {
 		return err
 	}
 
-	client := &CfClient{
-		Token:      token,
-		BaseURL:    g.BaseURL,
-		HttpClient: http.DefaultClient,
-	}
+	client := cloudflareapi.New(token).WithBaseURL(g.BaseURL)
 
 	hasAssets := hasFilesInDir(g.Config.PublicDir)
 	edgeJsPath := filepath.Join(g.Config.OutputDir, EdgeModule)
@@ -224,57 +95,45 @@ func (g *Goflare) Deploy() error {
 		return fmt.Errorf("nothing to deploy: neither %s nor %s/%s exist", g.Config.PublicDir, g.Config.OutputDir, EdgeModule)
 	}
 
-	var completionToken string
-	var manifest map[string]assetEntry
+	worker := cloudflareapi.Worker{CompatibilityDate: g.compatibilityDate()}
+
 	if hasAssets {
-		var byHash map[string]string
-		var err error
-		manifest, byHash, err = g.buildAssetManifest(g.Config.PublicDir)
+		files, err := g.readPublicFiles(g.Config.PublicDir)
 		if err != nil {
 			return err
 		}
-		token, err := g.uploadAssets(client, manifest, byHash)
+		completionToken, err := client.UploadAssets(g.Config.AccountID, g.Config.WorkerName, files)
 		if err != nil {
 			return err
 		}
-		completionToken = token
-	}
-
-	var buf bytes.Buffer
-	mw := multipart.NewWriter(&buf)
-
-	metadata := map[string]any{
-		"compatibility_date": g.compatibilityDate(),
-	}
-
-	if hasScript {
-		metadata["main_module"] = EdgeModule
-	}
-
-	if hasAssets {
 		workerFirst, err := g.workerFirstRoutes()
 		if err != nil {
 			return err
 		}
-		rules, err := headersRules(manifest)
+		rules, err := headersRules(filePaths(files))
 		if err != nil {
 			return err
 		}
-		config := map[string]any{
-			"html_handling":      HTMLHandlingDefault,
-			"not_found_handling": g.notFoundHandling(),
-			"run_worker_first":   workerFirst,
-		}
-		if rules != "" {
-			config["_headers"] = rules
-		}
-		metadata["assets"] = map[string]any{
-			"jwt":    completionToken,
-			"config": config,
+		worker.Assets = &cloudflareapi.Assets{
+			CompletionToken:  completionToken,
+			HTMLHandling:     HTMLHandlingDefault,
+			NotFoundHandling: g.notFoundHandling(),
+			RunWorkerFirst:   workerFirst,
+			Headers:          rules,
 		}
 	}
 
-	var bindings []any
+	if hasScript {
+		worker.MainModule = EdgeModule
+		for _, name := range []string{EdgeModule, AppModule} {
+			content, err := os.ReadFile(filepath.Join(g.Config.OutputDir, name))
+			if err != nil {
+				return fmt.Errorf("open %s: %w", name, err)
+			}
+			worker.Modules = append(worker.Modules, cloudflareapi.Module{Name: name, Content: content})
+		}
+	}
+
 	if g.Config.D1Name != "" {
 		if g.Config.D1Binding == "" {
 			return fmt.Errorf("%w: D1_NAME is set but D1_BINDING is empty", ErrBindingWithoutName)
@@ -283,61 +142,26 @@ func (g *Goflare) Deploy() error {
 		if err != nil {
 			return err
 		}
-		bindings = append(bindings, map[string]string{
-			"type": "d1",
-			"name": g.Config.D1Binding,
-			"id":   dbID,
-		})
+		worker.Bindings = append(worker.Bindings, cloudflareapi.D1Binding(g.Config.D1Binding, dbID))
 	}
 
 	if g.Config.R2Bucket != "" {
 		if g.Config.R2Binding == "" {
 			return fmt.Errorf("%w: R2_BUCKET is set but R2_BINDING is empty", ErrBindingWithoutName)
 		}
-		bindings = append(bindings, map[string]string{
-			"type":        "r2_bucket",
-			"name":        g.Config.R2Binding,
-			"bucket_name": g.Config.R2Bucket,
-		})
+		worker.Bindings = append(worker.Bindings, cloudflareapi.R2Binding(g.Config.R2Binding, g.Config.R2Bucket))
 	}
 
 	for _, v := range g.Config.Vars {
-		bindings = append(bindings, map[string]string{
-			"type": "plain_text",
-			"name": v.Key,
-			"text": v.Value,
-		})
+		worker.Bindings = append(worker.Bindings, cloudflareapi.TextBinding(v.Key, v.Value))
 	}
 
-	if len(bindings) > 0 {
-		metadata["bindings"] = bindings
-	}
-
-	metadataJSON, _ := json.Marshal(metadata)
-	if err := mw.WriteField("metadata", string(metadataJSON)); err != nil {
-		return err
-	}
-
-	if hasScript {
-		if err := addFilePart(mw, EdgeModule, edgeJsPath, contentTypeESModule); err != nil {
-			return err
-		}
-		if err := addFilePart(mw, AppModule, appJsPath, contentTypeESModule); err != nil {
-			return err
-		}
-	}
-
-	if err := mw.Close(); err != nil {
-		return err
-	}
-
-	path := fmt.Sprintf("/accounts/%s/workers/scripts/%s", g.Config.AccountID, g.Config.WorkerName)
-	if _, err := client.putMultipart(path, &buf, mw.FormDataContentType()); err != nil {
+	if err := client.UploadWorker(g.Config.AccountID, g.Config.WorkerName, worker); err != nil {
 		return err
 	}
 
 	if g.Config.Domain != "" {
-		zoneID, err := g.configureWorkerDomain(client)
+		zoneID, err := client.AttachDomain(g.Config.AccountID, g.Config.WorkerName, g.Config.Domain)
 		if err != nil {
 			g.Logger("Warning: failed to configure domain:", err)
 		} else {
@@ -356,39 +180,6 @@ func (g *Goflare) Deploy() error {
 	}
 
 	return nil
-}
-
-func (g *Goflare) matchZone(client *CfClient) (string, error) {
-	zonesData, err := client.get("/zones")
-	if err != nil {
-		return "", fmt.Errorf("failed to fetch zones: %w", err)
-	}
-
-	var zones []struct {
-		ID   string `json:"id"`
-		Name string `json:"name"`
-	}
-	if err := json.Unmarshal(zonesData, &zones); err != nil {
-		return "", fmt.Errorf("failed to parse zones response: %w", err)
-	}
-
-	var matchedZoneID string
-	var longestMatchLen int
-
-	domain := g.Config.Domain
-	for _, zone := range zones {
-		if domain == zone.Name || strings.HasSuffix(domain, "."+zone.Name) {
-			if len(zone.Name) > longestMatchLen {
-				longestMatchLen = len(zone.Name)
-				matchedZoneID = zone.ID
-			}
-		}
-	}
-
-	if matchedZoneID == "" {
-		return "", fmt.Errorf("no zone in the account matches domain %s", domain)
-	}
-	return matchedZoneID, nil
 }
 
 // rateLimitPeriod is both the counting window and the block duration, in
@@ -412,15 +203,15 @@ type rateLimitSpec struct {
 	MitigationTimeout int      `json:"mitigation_timeout"`
 }
 
-func (g *Goflare) ensureRateLimitRule(client *CfClient, zoneID string) error {
+func (g *Goflare) ensureRateLimitRule(client *cloudflareapi.Client, zoneID string) error {
 	path := fmt.Sprintf("/zones/%s/rulesets/phases/http_ratelimit/entrypoint", zoneID)
 
-	rulesData, err := client.get(path)
+	rulesData, err := client.Get(path)
 	var rulesList []json.RawMessage
 	myRef := "goflare-" + g.Config.WorkerName
 
 	if err != nil {
-		if ce, ok := err.(*cfError); ok && ce.Status == 404 {
+		if cloudflareapi.IsNotFound(err) {
 			// 404: no ruleset exists yet
 			rulesList = []json.RawMessage{}
 		} else {
@@ -468,8 +259,8 @@ func (g *Goflare) ensureRateLimitRule(client *CfClient, zoneID string) error {
 		"rules": rulesList,
 	})
 
-	if _, err := client.put(path, putBody); err != nil {
-		if ce, ok := err.(*cfError); ok && ce.Status == 403 {
+	if _, err := client.Put(path, putBody); err != nil {
+		if cloudflareapi.HasStatus(err, http.StatusForbidden) {
 			return errors.New(ErrMsgRateLimitPermission)
 		}
 		return fmt.Errorf("rate limit: %w", err)
@@ -478,28 +269,7 @@ func (g *Goflare) ensureRateLimitRule(client *CfClient, zoneID string) error {
 	return nil
 }
 
-func (g *Goflare) configureWorkerDomain(client *CfClient) (string, error) {
-	matchedZoneID, err := g.matchZone(client)
-	if err != nil {
-		return "", err
-	}
-
-	domainPath := fmt.Sprintf("/accounts/%s/workers/domains", g.Config.AccountID)
-	body, _ := json.Marshal(map[string]string{
-		"environment": "production",
-		"hostname":    g.Config.Domain,
-		"service":     g.Config.WorkerName,
-		"zone_id":     matchedZoneID,
-	})
-
-	if _, err := client.put(domainPath, body); err != nil {
-		return "", err
-	}
-
-	return matchedZoneID, nil
-}
-
-func (g *Goflare) verifyProbe(client *CfClient) error {
+func (g *Goflare) verifyProbe(client *cloudflareapi.Client) error {
 	baseURL := g.SiteURL
 	if baseURL == "" && g.Config.Domain != "" {
 		baseURL = "https://" + g.Config.Domain
@@ -518,7 +288,7 @@ func (g *Goflare) verifyProbe(client *CfClient) error {
 
 	probeURL := strings.TrimSuffix(baseURL, "/") + "/api/__goflare_probe"
 
-	hc := client.HttpClient
+	hc := client.HTTPClient()
 	if hc == nil {
 		hc = http.DefaultClient
 	}
@@ -550,75 +320,6 @@ func (g *Goflare) verifyProbe(client *CfClient) error {
 	return nil
 }
 
-// ── internal helpers ──────────────────────────────────────────────────────────
-
-type cfEnvelope struct {
-	Success bool            `json:"success"`
-	Errors  []cfAPIError    `json:"errors"`
-	Result  json.RawMessage `json:"result"`
-}
-
-type cfAPIError struct {
-	Code    int    `json:"code"`
-	Message string `json:"message"`
-}
-
-type cfError struct {
-	Status  int          // status HTTP
-	Code    int          // primer errors[].code, si hay
-	Message string       // resumen legible
-	Errors  []cfAPIError // todos los errores del envelope
-	Body    string       // cuerpo crudo truncado (fallback)
-	Path    string       // método + ruta que falló
-}
-
-func (e *cfError) Error() string {
-	if len(e.Errors) > 0 {
-		return fmt.Sprintf("CF API %s → HTTP %d: %s", e.Path, e.Status, e.Message)
-	}
-	return fmt.Sprintf("CF API %s → HTTP %d, success=false, body: %s", e.Path, e.Status, e.Body)
-}
-
-func parseCFResponse(method, path string, resp *http.Response) (json.RawMessage, error) {
-	data, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, fmt.Errorf("read CF response: %w", err)
-	}
-	var env cfEnvelope
-	if err := json.Unmarshal(data, &env); err != nil {
-		return nil, &cfError{
-			Status: resp.StatusCode,
-			Path:   method + " " + path,
-			Body:   truncate(string(data), 500),
-		}
-	}
-	if !env.Success || resp.StatusCode >= 400 {
-		ce := &cfError{
-			Status: resp.StatusCode,
-			Errors: env.Errors,
-			Path:   method + " " + path,
-			Body:   truncate(string(data), 500),
-		}
-		if len(env.Errors) > 0 {
-			ce.Code = env.Errors[0].Code
-			var msgs []string
-			for _, e := range env.Errors {
-				msgs = append(msgs, fmt.Sprintf("%s (code: %d)", e.Message, e.Code))
-			}
-			ce.Message = strings.Join(msgs, ", ")
-		}
-		return nil, ce
-	}
-	return env.Result, nil
-}
-
-func truncate(s string, n int) string {
-	if len(s) <= n {
-		return s
-	}
-	return s[:n] + "..."
-}
-
 // retry runs fn up to n times. Between two failed attempts it waits what webtyp.com/backoff gives: base after the first
 // failure, doubling after each further one. The longest delay is base<<n, above every delay this loop asks for, so
 // the cap never applies and the waits are the same as the old base<<i.
@@ -643,25 +344,5 @@ func (g *Goflare) retry(n int, base time.Duration, fn func() error) error {
 			time.Sleep(time.Duration(delay))
 		}
 	}
-	return err
-}
-
-func addFilePart(mw *multipart.Writer, fieldName, filePath, contentType string) error {
-	f, err := os.Open(filePath)
-	if err != nil {
-		return fmt.Errorf("open %s: %w", filePath, err)
-	}
-	defer f.Close()
-
-	h := make(textproto.MIMEHeader)
-	h.Set("Content-Disposition",
-		fmt.Sprintf(`form-data; name="%s"; filename="%s"`, fieldName, filepath.Base(filePath)))
-	h.Set("Content-Type", contentType)
-
-	part, err := mw.CreatePart(h)
-	if err != nil {
-		return err
-	}
-	_, err = io.Copy(part, f)
 	return err
 }

@@ -3,9 +3,9 @@ package goflare
 import (
 	"fmt"
 	"io"
-	"net/http"
 	"strings"
 
+	"webtyp.com/cloudflareapi"
 	"webtyp.com/gobuild"
 )
 
@@ -130,11 +130,7 @@ func RunDeploy(envPath string, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	client := &CfClient{
-		Token:      token,
-		BaseURL:    g.BaseURL,
-		HttpClient: http.DefaultClient,
-	}
+	client := cloudflareapi.New(token).WithBaseURL(g.BaseURL)
 
 	subdomain := g.getWorkerSubdomain(client)
 	url := fmt.Sprintf("https://%s.%s.workers.dev", cfg.WorkerName, subdomain)

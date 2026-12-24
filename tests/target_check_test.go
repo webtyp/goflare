@@ -1,5 +1,3 @@
-//go:build !wasm
-
 package goflare_test
 
 import (
@@ -87,7 +85,7 @@ func newFakeCF(state fakeCFState) *httptest.Server {
 		if strings.HasPrefix(r.URL.Path, "/zones") {
 			var res []map[string]any
 			if state.zoneFound {
-				res = append(res, map[string]any{"id": "z"})
+				res = append(res, map[string]any{"id": "z", "name": r.URL.Query().Get("name")})
 			}
 			json.NewEncoder(w).Encode(map[string]any{
 				"success": true,

@@ -1,9 +1,10 @@
 package goflare
 
 import (
-	"encoding/json"
+	"errors"
 	"fmt"
 
+	"webtyp.com/cloudflareapi"
 	"webtyp.com/deploy"
 )
 
@@ -15,30 +16,30 @@ func (t *Target) Provision(p deploy.Plan, ci deploy.Destination) error {
 	if len(p.Databases) > 1 || len(p.Buckets) > 1 {
 		return ErrOneDatabaseOneBucket
 	}
-	client, accountID, err := t.session()
+	client, accountID, err := t.boot().session()
 	if err != nil {
 		return err
 	}
 
 	for _, db := range p.Databases {
-		ok, err := d1Exists(client, accountID, db.Name)
+		_, ok, err := client.D1DatabaseID(accountID, db.Name)
 		if err != nil {
 			return err
 		}
 		if !ok {
-			if err := createNamed(client, fmt.Sprintf("/accounts/%s/d1/database", accountID), db.Name); err != nil {
+			if err := client.CreateD1Database(accountID, db.Name); err != nil {
 				return fmt.Errorf("create D1 database %s: %w", db.Name, err)
 			}
 		}
 	}
 
 	for _, bkt := range p.Buckets {
-		ok, err := r2Exists(client, accountID, bkt.Name)
+		ok, err := client.R2BucketExists(accountID, bkt.Name)
 		if err != nil {
 			return err
 		}
 		if !ok {
-			if err := createNamed(client, fmt.Sprintf("/accounts/%s/r2/buckets", accountID), bkt.Name); err != nil {
+			if err := client.CreateR2Bucket(accountID, bkt.Name); err != nil {
 				return fmt.Errorf("create R2 bucket %s: %w", bkt.Name, err)
 			}
 		}
@@ -73,7 +74,7 @@ func (t *Target) Provision(p deploy.Plan, ci deploy.Destination) error {
 // Rotate replaces every production secret the target owns: it always
 // creates a new account token, puts it in ci, then deletes the old one.
 func (t *Target) Rotate(p deploy.Plan, ci deploy.Destination) error {
-	client, accountID, err := t.session()
+	client, accountID, err := t.boot().session()
 	if err != nil {
 		return err
 	}
@@ -86,15 +87,15 @@ func (t *Target) Rotate(p deploy.Plan, ci deploy.Destination) error {
 
 // tokenState returns the policies p requires and the existing account
 // tokens of p's name.
-func (t *Target) tokenState(client *CfClient, accountID string, p deploy.Plan) ([]map[string]any, []accountToken, error) {
+func (t *Target) tokenState(client *cloudflareapi.Client, accountID string, p deploy.Plan) ([]map[string]any, []accountToken, error) {
 	zoneID := ""
 	if p.Domain != "" {
 		var err error
-		if zoneID, err = findZone(client, accountID, p.Domain); err != nil {
+		if zoneID, err = client.ZoneOf(accountID, p.Domain); err != nil {
+			if errors.Is(err, cloudflareapi.ErrNoZone) {
+				return nil, nil, fmt.Errorf("%w: %s", ErrZoneNotFound, p.Domain)
+			}
 			return nil, nil, err
-		}
-		if zoneID == "" {
-			return nil, nil, fmt.Errorf("%w: %s", ErrZoneNotFound, p.Domain)
 		}
 	}
 	policies, err := requiredPermissions(p, client, accountID, zoneID)
@@ -106,13 +107,4 @@ func (t *Target) tokenState(client *CfClient, accountID string, p deploy.Plan) (
 		return nil, nil, err
 	}
 	return policies, tokens, nil
-}
-
-func createNamed(client *CfClient, path, name string) error {
-	body, err := json.Marshal(map[string]string{"name": name})
-	if err != nil {
-		return err
-	}
-	_, err = client.post(path, body)
-	return err
 }

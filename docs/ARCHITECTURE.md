@@ -47,7 +47,7 @@ GoFlare is a Go library and CLI that bridges the gap between Go source code and 
 - **Environment-based:** Validates `CLOUDFLARE_API_TOKEN` environment variable via `GET /user/tokens/verify`.
 
 ### 5. Deployment (`cloudflare.go`, `assets.go`)
-- **Internal HTTP Client:** `CfClient` handles direct interaction with Cloudflare API v4.
+- **HTTP client:** `webtyp.com/cloudflareapi` handles every call to the Cloudflare API v4 (requests, errors, assets upload, Worker upload, custom domains, tunnels, D1/R2 lookups).
 - **Worker + Assets Deploy:** Unified deployment via 3-phase Direct Upload (Asset Upload Session -> Chunked Uploads -> Worker Script PUT with metadata and asset JWT).
 - **Asset Headers:** Static assets with a content-hashed name automatically receive an `immutable` Cache-Control header via Cloudflare's `_headers` policy generated from `pwa.CacheControl`'s rule; `/artifacts/` is refused until R2 serving exists (D-PWA-16). The probe retries up to 5 times; the wait between attempts comes from `webtyp.com/backoff` (`RetryBackoff`, doubling).
 

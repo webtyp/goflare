@@ -2,11 +2,13 @@ package goflare
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"sort"
 	"time"
 
+	"webtyp.com/cloudflareapi"
 	"webtyp.com/deploy"
 	"webtyp.com/lang"
 )
@@ -58,8 +60,14 @@ func neededPermissions(p deploy.Plan) []permissionNeed {
 
 // requiredPermissions returns the token policies p needs: account groups
 // scoped to accountID, zone groups scoped to zoneID (the zone of Domain).
-func requiredPermissions(p deploy.Plan, client *CfClient, accountID, zoneID string) ([]map[string]any, error) {
-	res, err := client.get(fmt.Sprintf("/accounts/%s/tokens/permission_groups", accountID))
+func requiredPermissions(p deploy.Plan, client *cloudflareapi.Client, accountID, zoneID string) ([]map[string]any, error) {
+	return resolvePolicies(client, accountID, zoneID, neededPermissions(p))
+}
+
+// resolvePolicies turns needs into token policies, resolving each group name to its id: account groups scoped to
+// accountID, zone groups to zoneID.
+func resolvePolicies(client *cloudflareapi.Client, accountID, zoneID string, needs []permissionNeed) ([]map[string]any, error) {
+	res, err := client.Get(fmt.Sprintf("/accounts/%s/tokens/permission_groups", accountID))
 	if err != nil {
 		return nil, fmt.Errorf("fetch permission groups: %w", err)
 	}
@@ -72,7 +80,7 @@ func requiredPermissions(p deploy.Plan, client *CfClient, accountID, zoneID stri
 	}
 
 	var policies []map[string]any
-	for _, need := range neededPermissions(p) {
+	for _, need := range needs {
 		id := ""
 		for _, g := range groups {
 			if g.Name == need.name {
@@ -132,7 +140,7 @@ func policiesMatch(have, want []map[string]any) bool {
 	return true
 }
 
-func (t *Target) bootstrapMissing(item lang.Text) deploy.Missing {
+func (b bootstrap) missing(item lang.Text) deploy.Missing {
 	return deploy.Missing{
 		Item:   item,
 		Why:    textBootstrapWhy,
@@ -140,24 +148,25 @@ func (t *Target) bootstrapMissing(item lang.Text) deploy.Missing {
 		Fix:    deploy.FixInput,
 		Secret: true,
 		Accept: func(val string) error {
-			active, _, err := verifyBootstrap(t.client(val))
+			active, _, err := verifyBootstrap(b.client(val))
 			if err != nil {
 				return err
 			}
 			if !active {
 				return ErrBootstrapTokenInactive
 			}
-			return t.cfg.Personal.Set(KeyBootstrapToken, val)
+			return b.personal.Set(KeyBootstrapToken, val)
 		},
 	}
 }
 
 // verifyBootstrap calls GET /user/tokens/verify. A rejected token is
 // reported as inactive, not as an error.
-func verifyBootstrap(client *CfClient) (active bool, expiresOn time.Time, err error) {
-	res, err := client.get("/user/tokens/verify")
+func verifyBootstrap(client *cloudflareapi.Client) (active bool, expiresOn time.Time, err error) {
+	res, err := client.Get("/user/tokens/verify")
 	if err != nil {
-		if ce, ok := err.(*cfError); ok && ce.Status < http.StatusInternalServerError {
+		var apiErr *cloudflareapi.APIError
+		if errors.As(err, &apiErr) && apiErr.Status < http.StatusInternalServerError {
 			return false, time.Time{}, nil
 		}
 		return false, time.Time{}, fmt.Errorf("verify bootstrap token: %w", err)
@@ -179,53 +188,19 @@ func verifyBootstrap(client *CfClient) (active bool, expiresOn time.Time, err er
 
 // Check probes Cloudflare for missing resources and configuration.
 func (t *Target) Check(p deploy.Plan, ci deploy.Destination) ([]deploy.Missing, error) {
-	// K1
-	token, err := t.bootstrapToken()
-	if err != nil {
-		return nil, err
+	client, accountID, missing, err := t.boot().check()
+	if err != nil || len(missing) > 0 {
+		return missing, err
 	}
-	if token == "" {
-		return []deploy.Missing{t.bootstrapMissing(textBootstrapMissing)}, nil
-	}
-	client := t.client(token)
-
-	// K2
-	active, expiresOn, err := verifyBootstrap(client)
-	if err != nil {
-		return nil, err
-	}
-	if !active {
-		return []deploy.Missing{t.bootstrapMissing(textBootstrapInvalid)}, nil
-	}
-	if !expiresOn.IsZero() && time.Until(expiresOn) <= bootstrapExpiryMargin {
-		return []deploy.Missing{t.bootstrapMissing(textBootstrapExpiring)}, nil
-	}
-
-	// K3
-	accounts, err := listAccounts(client)
-	if err != nil {
-		return nil, err
-	}
-	if len(accounts) != 1 {
-		return []deploy.Missing{{
-			Item:  textAccountLimit,
-			Why:   textAccountLimitWhy,
-			Steps: []lang.Text{textAccountLimitStep},
-			Fix:   deploy.FixManual,
-		}}, nil
-	}
-	accountID := accounts[0]
 
 	// K4
 	if len(p.Databases) > 1 || len(p.Buckets) > 1 {
 		return nil, ErrOneDatabaseOneBucket
 	}
 
-	var missing []deploy.Missing
-
 	// K5
 	for _, db := range p.Databases {
-		ok, err := d1Exists(client, accountID, db.Name)
+		_, ok, err := client.D1DatabaseID(accountID, db.Name)
 		if err != nil {
 			return nil, err
 		}
@@ -241,7 +216,7 @@ func (t *Target) Check(p deploy.Plan, ci deploy.Destination) ([]deploy.Missing, 
 
 	// K6
 	for _, bkt := range p.Buckets {
-		ok, err := r2Exists(client, accountID, bkt.Name)
+		ok, err := client.R2BucketExists(accountID, bkt.Name)
 		if err != nil {
 			return nil, err
 		}
@@ -258,7 +233,7 @@ func (t *Target) Check(p deploy.Plan, ci deploy.Destination) ([]deploy.Missing, 
 	// K7
 	zoneID := ""
 	if p.Domain != "" {
-		if zoneID, err = findZone(client, accountID, p.Domain); err != nil {
+		if zoneID, err = client.ZoneOf(accountID, p.Domain); err != nil && !errors.Is(err, cloudflareapi.ErrNoZone) {
 			return nil, err
 		}
 		if zoneID == "" {
@@ -314,4 +289,45 @@ func (t *Target) Check(p deploy.Plan, ci deploy.Destination) ([]deploy.Missing, 
 // active and grants exactly policies.
 func accountTokenValid(tokens []accountToken, policies []map[string]any) bool {
 	return len(tokens) == 1 && tokens[0].Status == "active" && policiesMatch(tokens[0].Policies, policies)
+}
+
+// check is K1–K3: the bootstrap token is saved, active and not about to expire, and it sees exactly one account. It
+// returns a session on that account, or the one item the person must fix first.
+func (b bootstrap) check() (*cloudflareapi.Client, string, []deploy.Missing, error) {
+	// K1
+	token, err := b.token()
+	if err != nil {
+		return nil, "", nil, err
+	}
+	if token == "" {
+		return nil, "", []deploy.Missing{b.missing(textBootstrapMissing)}, nil
+	}
+	client := b.client(token)
+
+	// K2
+	active, expiresOn, err := verifyBootstrap(client)
+	if err != nil {
+		return nil, "", nil, err
+	}
+	if !active {
+		return nil, "", []deploy.Missing{b.missing(textBootstrapInvalid)}, nil
+	}
+	if !expiresOn.IsZero() && time.Until(expiresOn) <= bootstrapExpiryMargin {
+		return nil, "", []deploy.Missing{b.missing(textBootstrapExpiring)}, nil
+	}
+
+	// K3
+	accounts, err := listAccounts(client)
+	if err != nil {
+		return nil, "", nil, err
+	}
+	if len(accounts) != 1 {
+		return nil, "", []deploy.Missing{{
+			Item:  textAccountLimit,
+			Why:   textAccountLimitWhy,
+			Steps: []lang.Text{textAccountLimitStep},
+			Fix:   deploy.FixManual,
+		}}, nil
+	}
+	return client, accounts[0], nil, nil
 }
