@@ -16,7 +16,7 @@ require (
 	webtyp.com/modfind v0.0.11
 	webtyp.com/pwa v0.2.73
 	webtyp.com/router v0.5.31
-	webtyp.com/server v0.2.176
+	webtyp.com/server v0.2.177
 	webtyp.com/sitec v0.2.163
 	webtyp.com/sqlt v0.0.36
 	webtyp.com/storage v0.2.17
@@ -59,7 +59,7 @@ require (
 	webtyp.com/dbus v0.1.1 // indirect
 	webtyp.com/device v0.1.7 // indirect
 	webtyp.com/dom v0.13.48 // indirect
-	webtyp.com/env v0.1.12 // indirect
+	webtyp.com/env v0.1.13 // indirect
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/events v0.1.24 // indirect
 	webtyp.com/fetch v0.1.36 // indirect
