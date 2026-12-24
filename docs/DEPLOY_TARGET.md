@@ -16,7 +16,7 @@ It lives in the person's own keyring (`goflare.KeyBootstrapToken`, `cloudflare_b
 never in the repository or in CI. To create it:
 
 1. Open https://dash.cloudflare.com/profile/api-tokens.
-2. Create Token → template **Create additional tokens**.
+2. Open the prefilled link the wizard shows (Account API Tokens · Edit and Zone · Read already selected; add D1 and R2 Edit when the plan declares them). webtyp creates account-owned tokens, which the template «Create additional tokens» (user tokens only) cannot do.
 3. Limit it to **one** account.
 4. Set the TTL to 90 days.
 5. Copy it into the webtyp wizard. goflare verifies it (`GET /user/tokens/verify`) before storing it.

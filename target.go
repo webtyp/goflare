@@ -8,5 +8,5 @@ import (
 const Worker deploy.TargetID = "webtyp.com/goflare.Worker"
 
 // KeyBootstrapToken is the entry, in the person's own keyring, holding their
-// Cloudflare bootstrap token (template "Create additional tokens").
+// Cloudflare bootstrap token (a custom token that can create account API tokens and read the zone).
 const KeyBootstrapToken = "cloudflare_bootstrap_token"
