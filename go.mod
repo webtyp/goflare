@@ -9,7 +9,7 @@ require (
 	webtyp.com/deploy v0.2.126
 	webtyp.com/ghaction v0.1.2
 	webtyp.com/gobuild v0.0.29
-	webtyp.com/gorelease v0.1.127
+	webtyp.com/gorelease v0.1.128
 	webtyp.com/keyring v0.2.17
 	webtyp.com/lang v0.1.29
 	webtyp.com/model v0.2.38
@@ -45,7 +45,7 @@ require (
 	golang.org/x/text v0.44.0 // indirect
 	golang.org/x/tools v0.52.0 // indirect
 	howett.net/plist v1.0.0 // indirect
-	webtyp.com/appkitc v0.0.178 // indirect
+	webtyp.com/appkitc v0.0.179 // indirect
 	webtyp.com/artifacts v0.1.20 // indirect
 	webtyp.com/await v0.1.3 // indirect
 	webtyp.com/base64 v0.0.6 // indirect
