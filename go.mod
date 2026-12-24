@@ -9,7 +9,7 @@ require (
 	webtyp.com/deploy v0.2.124
 	webtyp.com/ghaction v0.1.2
 	webtyp.com/gobuild v0.0.29
-	webtyp.com/gorelease v0.1.116
+	webtyp.com/gorelease v0.1.117
 	webtyp.com/keyring v0.2.17
 	webtyp.com/lang v0.1.27
 	webtyp.com/model v0.2.38
