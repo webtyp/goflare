@@ -9,7 +9,7 @@ require (
 	webtyp.com/deploy v0.2.126
 	webtyp.com/ghaction v0.1.2
 	webtyp.com/gobuild v0.0.29
-	webtyp.com/gorelease v0.1.128
+	webtyp.com/gorelease v0.1.129
 	webtyp.com/keyring v0.2.17
 	webtyp.com/lang v0.1.29
 	webtyp.com/model v0.2.38
@@ -17,7 +17,7 @@ require (
 	webtyp.com/pwa v0.2.75
 	webtyp.com/router v0.5.31
 	webtyp.com/server v0.2.179
-	webtyp.com/sitec v0.2.165
+	webtyp.com/sitec v0.2.166
 	webtyp.com/sqlt v0.0.36
 	webtyp.com/storage v0.2.17
 	webtyp.com/time v0.6.10
@@ -45,18 +45,18 @@ require (
 	golang.org/x/text v0.44.0 // indirect
 	golang.org/x/tools v0.52.0 // indirect
 	howett.net/plist v1.0.0 // indirect
-	webtyp.com/appkitc v0.0.179 // indirect
+	webtyp.com/appkitc v0.0.180 // indirect
 	webtyp.com/artifacts v0.1.20 // indirect
 	webtyp.com/await v0.1.3 // indirect
 	webtyp.com/base64 v0.0.6 // indirect
 	webtyp.com/buildassets v0.0.1 // indirect
 	webtyp.com/calendar v0.1.1 // indirect
-	webtyp.com/color v0.1.24 // indirect
+	webtyp.com/color v0.1.25 // indirect
 	webtyp.com/command v0.0.4 // indirect
 	webtyp.com/context v0.0.25 // indirect
 	webtyp.com/country v0.0.9 // indirect
 	webtyp.com/crypto v0.0.34 // indirect
-	webtyp.com/css v0.4.48 // indirect
+	webtyp.com/css v0.4.50 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
 	webtyp.com/device v0.1.7 // indirect
 	webtyp.com/dom v0.13.48 // indirect
@@ -67,14 +67,14 @@ require (
 	webtyp.com/filepath v0.1.3 // indirect
 	webtyp.com/files v0.0.4 // indirect
 	webtyp.com/filetype v0.1.5 // indirect
-	webtyp.com/fmt v1.0.5 // indirect
+	webtyp.com/fmt v1.0.6 // indirect
 	webtyp.com/font v0.0.8 // indirect
 	webtyp.com/git v0.0.16 // indirect
 	webtyp.com/goesm v0.1.3 // indirect
 	webtyp.com/gorun v0.0.29 // indirect
 	webtyp.com/html v0.0.42 // indirect
 	webtyp.com/image v0.1.40 // indirect
-	webtyp.com/input v0.2.20 // indirect
+	webtyp.com/input v0.2.23 // indirect
 	webtyp.com/js v0.1.15 // indirect
 	webtyp.com/json v0.5.40 // indirect
 	webtyp.com/minify/v2 v2.25.1 // indirect
