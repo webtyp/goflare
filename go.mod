@@ -5,17 +5,17 @@ go 1.27.4
 require (
 	webtyp.com/backoff v0.2.7
 	webtyp.com/cloudflare v0.0.102
-	webtyp.com/cloudflareapi v0.0.4
+	webtyp.com/cloudflareapi v0.1.0
 	webtyp.com/ddl v0.0.69
-	webtyp.com/deploy v0.2.128
+	webtyp.com/deploy v0.3.0
 	webtyp.com/ghaction v0.1.2
 	webtyp.com/gobuild v0.0.29
 	webtyp.com/gorelease v0.1.135
 	webtyp.com/keyring v0.2.17
 	webtyp.com/lang v0.1.30
-	webtyp.com/model v0.2.39
+	webtyp.com/model v0.3.0
 	webtyp.com/modfind v0.0.12
-	webtyp.com/pwa v0.2.77
+	webtyp.com/pwa v0.3.0
 	webtyp.com/router v0.5.31
 	webtyp.com/server v0.2.181
 	webtyp.com/sitec v0.2.170
@@ -54,6 +54,7 @@ require (
 	webtyp.com/calendar v0.1.1 // indirect
 	webtyp.com/color v0.1.26 // indirect
 	webtyp.com/command v0.0.4 // indirect
+	webtyp.com/components v0.8.111 // indirect
 	webtyp.com/context v0.0.25 // indirect
 	webtyp.com/country v0.0.10 // indirect
 	webtyp.com/crypto v0.0.34 // indirect
@@ -83,4 +84,5 @@ require (
 	webtyp.com/securityevent v0.0.15 // indirect
 	webtyp.com/selfupdate v0.0.77 // indirect
 	webtyp.com/svg v0.3.56 // indirect
+	webtyp.com/widget v0.6.61 // indirect
 )
