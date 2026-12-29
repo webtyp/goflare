@@ -162,6 +162,9 @@ func (g *Goflare) Deploy() error {
 
 	if g.Config.Domain != "" {
 		zoneID, err := client.AttachDomain(g.Config.AccountID, g.Config.WorkerName, g.Config.Domain)
+		if errors.Is(err, cloudflareapi.ErrHTTPSNotEnforced) {
+			return err
+		}
 		if err != nil {
 			g.Logger("Warning: failed to configure domain:", err)
 		} else {

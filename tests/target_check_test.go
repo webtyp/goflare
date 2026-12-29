@@ -104,6 +104,7 @@ func newFakeCF(state fakeCFState) *httptest.Server {
 					{"id": "4", "name": "Zone Read"},
 					{"id": "5", "name": "Workers Routes Write"},
 					{"id": "6", "name": "Zone WAF Write"},
+					{"id": "7", "name": "Zone Settings Write"},
 				},
 			})
 			return
@@ -221,6 +222,7 @@ func TestCheck_K4_K9(t *testing.T) {
 			{"effect": "allow", "permission_groups": []map[string]any{{"id": "4"}}, "resources": map[string]any{"com.cloudflare.api.account.zone.z": "*"}},
 			{"effect": "allow", "permission_groups": []map[string]any{{"id": "5"}}, "resources": map[string]any{"com.cloudflare.api.account.zone.z": "*"}},
 			{"effect": "allow", "permission_groups": []map[string]any{{"id": "6"}}, "resources": map[string]any{"com.cloudflare.api.account.zone.z": "*"}},
+			{"effect": "allow", "permission_groups": []map[string]any{{"id": "7"}}, "resources": map[string]any{"com.cloudflare.api.account.zone.z": "*"}},
 		},
 	}
 

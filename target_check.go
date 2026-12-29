@@ -20,7 +20,9 @@ const (
 	permD1Write             = "D1 Write"                 // d1/database/* (resolve, cmd/migrate queries)
 	permR2StorageWrite      = "Workers R2 Storage Write" // R2 binding
 	permZoneRead            = "Zone Read"                // zones
+	permDNSWrite            = "DNS Write"                // zones/*/dns_records (DNSToken)
 	permWorkersRoutesWrite  = "Workers Routes Write"     // workers/domains
+	permZoneSettingsWrite   = "Zone Settings Write"      // zones/*/settings: HTTPS only, minimum TLS (cloudflareapi.AttachDomain)
 	permZoneWAFWrite        = "Zone WAF Write"           // zones/*/rulesets/phases/http_ratelimit/entrypoint
 )
 
@@ -52,6 +54,7 @@ func neededPermissions(p deploy.Plan) []permissionNeed {
 		needs = append(needs,
 			permissionNeed{permZoneRead, true},
 			permissionNeed{permWorkersRoutesWrite, true},
+			permissionNeed{permZoneSettingsWrite, true},
 			permissionNeed{permZoneWAFWrite, true},
 		)
 	}

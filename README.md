@@ -109,6 +109,12 @@ func main() {
 > `webtyp.com/cloudflare` — `goflare` only bundles it via `cloudflare/assets`.
 > Legacy `webtyp.com/goflare/edge` is still accepted by `mode.go` during migration.
 
+## HTTPS only
+Cloudflare serves a new domain over plain HTTP too, and accepts TLS 1.0. Every deploy with a custom domain closes both before serving it: it turns on **Always Use HTTPS** and sets the **minimum TLS version** to 1.2 (a stricter 1.3 is kept).
+
+- **Required permission:** the Cloudflare API token must have "Zone → Zone Settings → Edit". Without it the deploy fails and a new domain is not attached.
+- Both settings belong to the whole zone: they apply to every hostname of the domain, not only to the deployed one.
+
 ## Rate limiting
 Every deploy that includes a custom domain automatically provisions a Cloudflare **rate-limiting rule** in the zone's `http_ratelimit` phase. It defaults to 100 requests per 10 seconds per IP, and blocks for 10 seconds. This ensures APIs are secure against unbounded resource consumption by default.
 

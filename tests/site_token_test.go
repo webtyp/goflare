@@ -16,7 +16,7 @@ import (
 	krtests "webtyp.com/keyring/tests"
 )
 
-// fakeTokenAPI answers the calls a SiteTokenMaker makes and records the tokens it creates and deletes.
+// fakeTokenAPI answers the calls a ZoneTokenMaker makes and records the tokens it creates and deletes.
 type fakeTokenAPI struct {
 	mu        sync.Mutex
 	zone      bool
@@ -55,6 +55,8 @@ func (f *fakeTokenAPI) start(t *testing.T) *httptest.Server {
 				{"id": "zone", "name": "Zone Read"},
 				{"id": "routes", "name": "Workers Routes Write"},
 				{"id": "waf", "name": "Zone WAF Write"},
+				{"id": "dns", "name": "DNS Write"},
+				{"id": "zone-settings", "name": "Zone Settings Write"},
 			})
 		case r.Method == http.MethodGet && r.URL.Path == "/accounts/a/tokens":
 			ok(w, f.existing)
@@ -79,7 +81,7 @@ func (f *fakeTokenAPI) start(t *testing.T) *httptest.Server {
 var siteTokenSecret = deploy.Secret{Key: "CLOUDFLARE_SITE_TOKEN", What: "Publishes the site", Source: deploy.Created,
 	CreatedBy: goflare.SiteToken, To: []deploy.Place{deploy.ToLocal}}
 
-func siteTokenMaker(t *testing.T, srv *httptest.Server, withBootstrap bool) *goflare.SiteTokenMaker {
+func siteTokenMaker(t *testing.T, srv *httptest.Server, withBootstrap bool) *goflare.ZoneTokenMaker {
 	t.Helper()
 	kr, _ := keyring.NewKeyring("goflare-test", krtests.NewMemProvider())
 	if withBootstrap {
@@ -87,7 +89,7 @@ func siteTokenMaker(t *testing.T, srv *httptest.Server, withBootstrap bool) *gof
 			t.Fatal(err)
 		}
 	}
-	m, err := goflare.NewSiteTokenMaker(goflare.SiteTokenConfig{Personal: kr, BaseURL: srv.URL})
+	m, err := goflare.NewSiteTokenMaker(goflare.ZoneTokenConfig{Personal: kr, BaseURL: srv.URL})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -113,7 +115,7 @@ func TestSiteToken_MakesATokenLimitedToTheSiteAndRetiresTheOldOne(t *testing.T) 
 	}
 	raw, _ := json.Marshal(api.created[0]["policies"])
 	policies := string(raw)
-	for _, want := range []string{`"scripts"`, `"zone"`, `"routes"`, "com.cloudflare.api.account.a", "com.cloudflare.api.account.zone.z"} {
+	for _, want := range []string{`"scripts"`, `"zone"`, `"routes"`, `"zone-settings"`, "com.cloudflare.api.account.a", "com.cloudflare.api.account.zone.z"} {
 		if !strings.Contains(policies, want) {
 			t.Fatalf("policies %s lack %s", policies, want)
 		}
@@ -146,7 +148,7 @@ func TestSiteToken_CheckAsksForTheBootstrapTokenThenTheZone(t *testing.T) {
 		t.Fatalf("ready: %+v, %v", missing, err)
 	}
 
-	if _, err := siteTokenMaker(t, srv, true).Check(deploy.Plan{Name: "clinic"}, siteTokenSecret); err != goflare.ErrSiteTokenNeedsDomain {
+	if _, err := siteTokenMaker(t, srv, true).Check(deploy.Plan{Name: "clinic"}, siteTokenSecret); err != goflare.ErrZoneTokenNeedsDomain {
 		t.Fatalf("no domain: err = %v", err)
 	}
 }
@@ -164,5 +166,41 @@ func TestSiteToken_ABootstrapTokenThatSeesNoAccountAsksForAccountSettingsRead(t 
 	}
 	if _, err := siteTokenMaker(t, srv, true).Make(plan, siteTokenSecret); !errors.Is(err, goflare.ErrNoAccountVisible) {
 		t.Fatalf("make: err = %v, want ErrNoAccountVisible", err)
+	}
+}
+
+// The server's token reaches the DNS records of its domain's zone and nothing else, and never retires the site token.
+func TestDNSToken_IsLimitedToTheDNSOfTheZone(t *testing.T) {
+	api := &fakeTokenAPI{zone: true, existing: []map[string]any{
+		{"id": "old", "name": "webtyp-dns-clinic"}, {"id": "site", "name": "webtyp-site-clinic"},
+	}}
+	kr, _ := keyring.NewKeyring("goflare-test", krtests.NewMemProvider())
+	if err := kr.Set(goflare.KeyBootstrapToken, "bootstrap"); err != nil {
+		t.Fatal(err)
+	}
+	m, err := goflare.NewDNSTokenMaker(goflare.ZoneTokenConfig{Personal: kr, BaseURL: api.start(t).URL})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m.ID() != goflare.DNSToken {
+		t.Fatalf("ID = %q", m.ID())
+	}
+	if _, err := m.Make(deploy.Plan{Name: "clinic", Domain: "cms.example.com"}, deploy.Secret{}); err != nil {
+		t.Fatalf("Make: %v", err)
+	}
+	raw, _ := json.Marshal(api.created[0])
+	token := string(raw)
+	for _, want := range []string{`"webtyp-dns-clinic"`, `"dns"`, `"zone"`, "com.cloudflare.api.account.zone.z"} {
+		if !strings.Contains(token, want) {
+			t.Fatalf("token %s lacks %s", token, want)
+		}
+	}
+	for _, never := range []string{`"scripts"`, `"routes"`, `"zone-settings"`, `"waf"`} {
+		if strings.Contains(token, never) {
+			t.Fatalf("token %s must not have %s", token, never)
+		}
+	}
+	if len(api.deleted) != 1 || api.deleted[0] != "old" {
+		t.Fatalf("deleted = %v, want only the previous DNS token", api.deleted)
 	}
 }

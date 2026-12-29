@@ -24,7 +24,7 @@ Permisos según lo que deba hacer el agente:
 | Desplegar Workers | `Workers Scripts: Edit` |
 | Pages | `Cloudflare Pages: Edit` |
 | D1 / KV / R2 | `D1: Edit` · `Workers KV Storage: Edit` · `Workers R2 Storage: Edit` |
-| Rutas en dominio propio | `Workers Routes: Edit` (**Zone**, solo esa zona) |
+| Rutas en dominio propio | `Workers Routes: Edit` y `Zone Settings: Edit` (**Zone**, solo esa zona): el despliegue limita el dominio a HTTPS |
 
 Regla: si el agente solo diagnostica, token de puros `Read`. El token con `Edit` se
 reserva para el pipeline de despliegue.
