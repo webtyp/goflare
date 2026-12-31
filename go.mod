@@ -10,7 +10,7 @@ require (
 	webtyp.com/deploy v0.4.0
 	webtyp.com/ghaction v0.1.2
 	webtyp.com/gobuild v0.0.29
-	webtyp.com/gorelease v0.3.2
+	webtyp.com/gorelease v0.3.3
 	webtyp.com/keyring v0.2.19
 	webtyp.com/lang v0.1.30
 	webtyp.com/model v0.3.0
@@ -23,7 +23,7 @@ require (
 	webtyp.com/storage v0.2.18
 	webtyp.com/time v0.6.10
 	webtyp.com/tinygo v1.0.2
-	webtyp.com/update v0.0.20
+	webtyp.com/update v0.0.21
 )
 
 require (
@@ -82,7 +82,7 @@ require (
 	webtyp.com/minify/v2 v2.25.1 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
 	webtyp.com/securityevent v0.0.16 // indirect
-	webtyp.com/selfupdate v0.4.0 // indirect
+	webtyp.com/selfupdate v0.4.1 // indirect
 	webtyp.com/svg v0.3.56 // indirect
 	webtyp.com/widget v0.6.61 // indirect
 )
