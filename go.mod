@@ -7,10 +7,10 @@ require (
 	webtyp.com/cloudflare v0.0.102
 	webtyp.com/cloudflareapi v0.1.0
 	webtyp.com/ddl v0.0.70
-	webtyp.com/deploy v0.3.0
+	webtyp.com/deploy v0.4.0
 	webtyp.com/ghaction v0.1.2
 	webtyp.com/gobuild v0.0.29
-	webtyp.com/gorelease v0.1.139
+	webtyp.com/gorelease v0.3.1
 	webtyp.com/keyring v0.2.17
 	webtyp.com/lang v0.1.30
 	webtyp.com/model v0.3.0
@@ -18,7 +18,7 @@ require (
 	webtyp.com/pwa v0.3.0
 	webtyp.com/router v0.5.32
 	webtyp.com/server v0.2.182
-	webtyp.com/sitec v0.2.171
+	webtyp.com/sitec v0.2.172
 	webtyp.com/sqlt v0.0.37
 	webtyp.com/storage v0.2.18
 	webtyp.com/time v0.6.10
@@ -82,7 +82,7 @@ require (
 	webtyp.com/minify/v2 v2.25.1 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
 	webtyp.com/securityevent v0.0.16 // indirect
-	webtyp.com/selfupdate v0.0.77 // indirect
+	webtyp.com/selfupdate v0.4.0 // indirect
 	webtyp.com/svg v0.3.56 // indirect
 	webtyp.com/widget v0.6.61 // indirect
 )
